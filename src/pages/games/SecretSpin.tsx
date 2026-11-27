@@ -35,8 +35,9 @@ export function SecretSpin() {
     rotationRef.current = deg;
     const node = groupRef.current;
     if (!node) return;
-    node.setAttribute('transform', `rotate(${deg} 160 160)`);
-    node.style.transform = 'none';
+    node.style.transformBox = 'view-box';
+    node.style.transformOrigin = '160px 160px';
+    node.style.transform = `rotate(${deg}deg)`;
   }
 
   function clickPointer() {

@@ -37,7 +37,7 @@ export const Wheel = forwardRef<
   const slice = 360 / count;
   return (
     <svg viewBox="0 0 320 320" className="w-full max-w-[420px] drop-shadow-sm" role="img" aria-label="Decision wheel">
-      <g ref={ref} style={{ transformOrigin: '160px 160px' }}>
+      <g ref={ref} style={{ transformBox: 'view-box', transformOrigin: '160px 160px' }}>
         {options.map((option, index) => {
           const start = index * slice;
           const end = (index + 1) * slice;
@@ -66,6 +66,10 @@ export const Wheel = forwardRef<
               </text>
             </g>
           );
+        })}
+        {Array.from({ length: count }, (_, index) => {
+          const peg = polar(cx, cy, 132, index * slice);
+          return <circle key={`peg-${index}`} cx={peg.x} cy={peg.y} r="4" fill="white" stroke="#4a2040" strokeWidth="1.5" />;
         })}
       </g>
       <circle cx="160" cy="160" r="150" fill="none" stroke="white" strokeWidth="8" />
