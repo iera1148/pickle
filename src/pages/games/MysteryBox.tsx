@@ -1,0 +1,154 @@
+import { motion } from 'framer-motion';
+import { useEffect, useState } from 'react';
+import { GiftBox } from '../../components/Critters';
+import { GameShell, PlayNote } from '../../components/GameShell';
+import { OptionEditor } from '../../components/OptionEditor';
+import { ResultModal } from '../../components/ResultModal';
+import { SecretHost } from '../../components/SecretHost';
+import { useApp } from '../../context/AppContext';
+import { useLaunch } from '../../hooks/useLaunch';
+import { useMounted, useSecret } from '../../hooks/useSecret';
+import { assignBoxIndices } from '../../lib/boxes';
+import { wait } from '../../lib/cx';
+import { optionProblem } from '../../lib/games';
+import { colorForIndex } from '../../lib/options';
+
+const STARTERS = ['Prize', 'Snack', 'Pass', 'Bonus turn'];
+
+export function MysteryBox() {
+  const { question, setQuestion, options, setOptions } = useLaunch(STARTERS);
+  const { play, addHistory, reduceMotion } = useApp();
+  const [secret, setSecret] = useSecret(options.length);
+  const [boxPin, setBoxPin] = useState(0);
+  const [assignment, setAssignment] = useState<number[]>(() => assignBoxIndices(STARTERS.length, null));
+  const [shaking, setShaking] = useState<number | null>(null);
+  const [opened, setOpened] = useState<number | null>(null);
+  const [tease, setTease] = useState<'rattle' | 'wait' | null>(null);
+  const [show, setShow] = useState(false);
+  const [winner, setWinner] = useState('');
+  const alive = useMounted();
+  const problem = optionProblem(options, 2, 8);
+  const busy = shaking !== null || tease !== null;
+
+  function reseal(nextSecret = secret, nextPin = boxPin, count = options.length) {
+    if (count < 1) return;
+    const pin = Math.min(Math.max(0, nextPin), count - 1);
+    const forced = nextSecret === null ? null : { optionIndex: Math.min(nextSecret, count - 1), boxIndex: pin };
+    setAssignment(assignBoxIndices(count, forced));
+    setOpened(null);
+    setShaking(null);
+    setTease(null);
+  }
+
+  useEffect(() => {
+    reseal();
+    // Reseal when the count or the host pin changes, not on every keystroke.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [options.length, secret, boxPin]);
+
+  async function openBox(index: number) {
+    if (busy || problem || opened !== null) return;
+    const optionIndex = assignment[index] ?? index;
+    const name = options[optionIndex]?.trim() || `Option ${optionIndex + 1}`;
+    setShaking(index);
+    setTease('rattle');
+    play('whoosh');
+    const rattles = reduceMotion ? 1 : 4;
+    for (let i = 0; i < rattles; i++) {
+      play('creak');
+      await wait(reduceMotion ? 180 : 680);
+      if (!alive.current) return;
+    }
+    setShaking(null);
+    setTease('wait');
+    await wait(reduceMotion ? 320 : 1200);
+    if (!alive.current) return;
+    setTease(null);
+    setOpened(index);
+    play('thud');
+    await wait(reduceMotion ? 380 : 950);
+    if (!alive.current) return;
+    setWinner(name);
+    setShow(true);
+    play('fanfare');
+    addHistory({
+      game: 'boxes',
+      question,
+      options: options.map((option) => option.trim()),
+      winner: name,
+    });
+  }
+
+  function again() {
+    setShow(false);
+    setWinner('');
+    reseal();
+  }
+
+  return (
+    <GameShell emoji="🎁" title="Mystery Box" question={question} onQuestion={setQuestion}>
+      <section className="relative mt-4 rounded-[28px] border-4 border-white bg-white/80 p-4 pt-14 shadow-soft">
+        <SecretHost options={options} value={secret} onChange={setSecret}>
+          {secret !== null ? (
+            <label className="mt-3 block font-ui text-sm">
+              Sealed inside box
+              <select
+                className="field mt-1"
+                data-testid="secret-box"
+                value={Math.min(boxPin, Math.max(0, options.length - 1))}
+                onChange={(event) => setBoxPin(Number(event.target.value))}
+              >
+                {options.map((_, index) => (
+                  <option key={index} value={index}>
+                    Box {index + 1}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
+        </SecretHost>
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+          {options.map((_, index) => {
+            const isOpen = opened === index;
+            return (
+              <motion.button
+                key={index}
+                type="button"
+                data-testid={`box-${index}`}
+                disabled={Boolean(problem) || busy || opened !== null}
+                onClick={() => void openBox(index)}
+                animate={
+                  shaking === index && !reduceMotion
+                    ? { x: [0, -9, 9, -7, 7, -4, 4, -2, 2, 0], rotate: [0, -3, 3, -2, 2, 0], y: [0, 0, -6, 0, -3, 0] }
+                    : { x: 0, rotate: 0, y: 0 }
+                }
+                transition={{ duration: 0.55, repeat: shaking === index && !reduceMotion ? Infinity : 0, ease: 'easeInOut' }}
+                className="rounded-3xl bg-chip p-3 disabled:opacity-70"
+              >
+                <GiftBox color={colorForIndex(index)} open={isOpen} label={isOpen ? options[assignment[index] ?? index] : undefined} />
+                <span className="mt-2 block text-center font-ui text-sm">Box {index + 1}</span>
+              </motion.button>
+            );
+          })}
+        </div>
+        {tease ? (
+          <p className="mt-4 text-center font-display text-2xl text-ink-soft">{tease === 'rattle' ? 'Listen…' : 'Almost…'}</p>
+        ) : null}
+        <div className="mt-4 text-center">
+          <button type="button" className="rounded-full bg-lilac px-4 py-2 font-display" onClick={() => reseal()} disabled={busy}>
+            Reshuffle boxes
+          </button>
+        </div>
+        <PlayNote
+          message={problem}
+          onTrim={options.length > 8 ? () => setOptions(options.slice(0, 8)) : undefined}
+          trimLabel="Keep the first 8"
+        />
+      </section>
+      <fieldset disabled={busy} className={busy ? 'opacity-70' : undefined}>
+        <OptionEditor options={options} onChange={setOptions} secretIndex={secret} onSecretIndex={setSecret} max={8} />
+      </fieldset>
+      <ResultModal open={show} kicker="Inside the box" winner={winner} question={question} onClose={() => setShow(false)} onAgain={again} />
+    </GameShell>
+  );
+}
