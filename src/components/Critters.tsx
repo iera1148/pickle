@@ -35,11 +35,21 @@ export function CatSprite({ tapping = false }: { tapping?: boolean }) {
   );
 }
 
-export function GiftBox({ color, open = false, label }: { color: string; open?: boolean; label?: string }) {
+export function GiftBox({
+  color,
+  open = false,
+  ajar = false,
+  label,
+}: {
+  color: string;
+  open?: boolean;
+  ajar?: boolean;
+  label?: string;
+}) {
   return (
     <div className="relative mx-auto h-28 w-24">
       <div
-        className={`absolute left-1/2 top-0 h-8 w-28 -translate-x-1/2 rounded-md border-4 border-white shadow-sm ${open ? 'origin-bottom -translate-y-6 -rotate-12' : ''}`}
+        className={`absolute left-1/2 top-0 h-8 w-28 -translate-x-1/2 rounded-md border-4 border-white shadow-sm ${open ? 'origin-bottom -translate-y-6 -rotate-12' : ajar ? 'origin-bottom -translate-y-3 -rotate-6' : ''}`}
         style={{ background: color, transition: 'transform 400ms ease' }}
       />
       <div className="absolute bottom-0 left-1/2 h-20 w-24 -translate-x-1/2 rounded-xl border-4 border-white shadow-pop" style={{ background: color }}>

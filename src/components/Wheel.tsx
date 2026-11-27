@@ -1,4 +1,4 @@
-import { forwardRef } from 'react';
+import { forwardRef, type Ref } from 'react';
 import { colorForIndex } from '../lib/options';
 import { normalizeDeg } from '../lib/spin';
 
@@ -19,10 +19,10 @@ function labelRotation(centerFromTop: number, wheelRotation: number): number {
   return centerFromTop + (upsideDown ? 180 : 0);
 }
 
-export const Wheel = forwardRef<SVGGElement, { options: string[]; colors: string[]; rotation: number }>(function Wheel(
-  { options, colors, rotation },
-  ref,
-) {
+export const Wheel = forwardRef<
+  SVGGElement,
+  { options: string[]; colors: string[]; rotation: number; pointerRef?: Ref<SVGGElement> }
+>(function Wheel({ options, colors, rotation, pointerRef }, ref) {
   const count = options.length;
   if (count < 2) {
     return (
@@ -70,8 +70,10 @@ export const Wheel = forwardRef<SVGGElement, { options: string[]; colors: string
       </g>
       <circle cx="160" cy="160" r="150" fill="none" stroke="white" strokeWidth="8" />
       <circle cx="160" cy="160" r="34" fill="white" />
-      <polygon points="160,6 144,40 176,40" fill="#4a2040" />
-      <circle cx="160" cy="16" r="6" fill="#FFE566" stroke="white" strokeWidth="2" />
+      <g ref={pointerRef} style={{ transformOrigin: '160px 28px', transformBox: 'view-box', transition: 'transform 90ms ease-out' }}>
+        <polygon points="160,6 144,40 176,40" fill="#4a2040" />
+        <circle cx="160" cy="16" r="6" fill="#FFE566" stroke="white" strokeWidth="2" />
+      </g>
     </svg>
   );
 });

@@ -6,7 +6,7 @@ import { SecretHost } from '../../components/SecretHost';
 import { useApp } from '../../context/AppContext';
 import { useLaunch } from '../../hooks/useLaunch';
 import { useMounted, useSecret } from '../../hooks/useSecret';
-import { animateNumber, easeSuspense, wait } from '../../lib/cx';
+import { animateNumber, easeWheel, wait } from '../../lib/cx';
 import { DEFAULT_CHALLENGES, optionProblem } from '../../lib/games';
 import { resolveIndex } from '../../lib/random';
 import { indexAtReelTranslate, reelTranslateForIndex } from '../../lib/reel';
@@ -47,7 +47,7 @@ export function ChallengeRoulette() {
     const count = used.length;
     const parked = ((offsetRef.current % count) + count) % count;
     paint(parked);
-    const target = reelTranslateForIndex(index, count, reduceMotion ? 1 : 7);
+    const target = reelTranslateForIndex(index, count, reduceMotion ? 1 : 10);
     setShow(false);
     setBeat('');
     setBusy(true);
@@ -57,8 +57,8 @@ export function ChallengeRoulette() {
     cancelRef.current = animateNumber({
       from: parked,
       to: target,
-      duration: reduceMotion ? 480 : 9200,
-      ease: easeSuspense,
+      duration: reduceMotion ? 480 : 16000,
+      ease: easeWheel,
       onUpdate: (value) => {
         paint(value);
         const current = indexAtReelTranslate(value, count);
@@ -71,7 +71,7 @@ export function ChallengeRoulette() {
         void (async () => {
           paint(target);
           setBeat('Wait for it…');
-          await wait(reduceMotion ? 400 : 1400);
+          await wait(reduceMotion ? 400 : 1800);
           if (!alive.current) return;
           setBeat('');
           const landed = indexAtReelTranslate(target, count);

@@ -24,6 +24,7 @@ export function MysteryBox() {
   const [shaking, setShaking] = useState<number | null>(null);
   const [opened, setOpened] = useState<number | null>(null);
   const [tease, setTease] = useState<'rattle' | 'wait' | null>(null);
+  const [lid, setLid] = useState<number | null>(null);
   const [show, setShow] = useState(false);
   const [winner, setWinner] = useState('');
   const alive = useMounted();
@@ -38,6 +39,7 @@ export function MysteryBox() {
     setOpened(null);
     setShaking(null);
     setTease(null);
+    setLid(null);
   }
 
   useEffect(() => {
@@ -53,20 +55,34 @@ export function MysteryBox() {
     setShaking(index);
     setTease('rattle');
     play('whoosh');
-    const rattles = reduceMotion ? 1 : 4;
+    const rattles = reduceMotion ? 1 : 7;
     for (let i = 0; i < rattles; i++) {
       play('creak');
-      await wait(reduceMotion ? 180 : 680);
+      await wait(reduceMotion ? 180 : 640);
       if (!alive.current) return;
     }
     setShaking(null);
     setTease('wait');
-    await wait(reduceMotion ? 320 : 1200);
+    if (reduceMotion) {
+      await wait(320);
+    } else {
+      setLid(index);
+      await wait(1600);
+      if (!alive.current) return;
+      setLid(null);
+      play('creak');
+      await wait(900);
+      if (!alive.current) return;
+      setLid(index);
+      await wait(1200);
+      if (!alive.current) return;
+      setLid(null);
+    }
     if (!alive.current) return;
     setTease(null);
     setOpened(index);
     play('thud');
-    await wait(reduceMotion ? 380 : 950);
+    await wait(reduceMotion ? 380 : 1300);
     if (!alive.current) return;
     setWinner(name);
     setShow(true);
@@ -125,7 +141,7 @@ export function MysteryBox() {
                 transition={{ duration: 0.55, repeat: shaking === index && !reduceMotion ? Infinity : 0, ease: 'easeInOut' }}
                 className="rounded-3xl bg-chip p-3 disabled:opacity-70"
               >
-                <GiftBox color={colorForIndex(index)} open={isOpen} label={isOpen ? options[assignment[index] ?? index] : undefined} />
+                <GiftBox color={colorForIndex(index)} open={isOpen} ajar={lid === index} label={isOpen ? options[assignment[index] ?? index] : undefined} />
                 <span className="mt-2 block text-center font-ui text-sm">Box {index + 1}</span>
               </motion.button>
             );

@@ -7,7 +7,7 @@ import { SecretHost } from '../../components/SecretHost';
 import { useApp } from '../../context/AppContext';
 import { useLaunch } from '../../hooks/useLaunch';
 import { useMounted, useSecret } from '../../hooks/useSecret';
-import { animateNumber, easeSuspense, wait } from '../../lib/cx';
+import { animateNumber, easeWheel, wait } from '../../lib/cx';
 import { FROG_COLORS, optionProblem } from '../../lib/games';
 import { randomIndex, resolveIndex } from '../../lib/random';
 import { leaderAt, planRace } from '../../lib/race';
@@ -62,7 +62,7 @@ export function FrogRace() {
     if (!alive.current) return;
     setCountLabel(null);
     setPhase('racing');
-    const duration = reduceMotion ? 700 : 13000;
+    const duration = reduceMotion ? 700 : 18000;
     const earlyPuff = randomIndex(used.length);
     setPuff(earlyPuff);
     window.setTimeout(() => setPuff(null), reduceMotion ? 80 : 1800);
@@ -77,7 +77,7 @@ export function FrogRace() {
         from: 0,
         to: 1,
         duration,
-        ease: easeSuspense,
+        ease: easeWheel,
         onUpdate: (t) => {
           for (let i = 0; i < used.length; i++) place(i, plan.positionAt(i, t));
         },
@@ -87,7 +87,7 @@ export function FrogRace() {
     if (!alive.current) return;
     for (let i = 0; i < used.length; i++) place(i, plan.positionAt(i, 1));
     setPhase('photo');
-    await wait(reduceMotion ? 450 : 1700);
+    await wait(reduceMotion ? 450 : 2200);
     if (!alive.current) return;
     const leader = leaderAt(plan, used.length, 1);
     const name = used[leader];

@@ -25,6 +25,25 @@ export function easeSuspense(t: number): number {
   return 0.94 + (1 - (1 - u) ** 3) * 0.06;
 }
 
+/**
+ * A real wheel: a short wind-up, a fast spin, then a long slowdown you can watch.
+ * Always 0 at the start and exactly 1 at the end.
+ */
+export function easeWheel(t: number): number {
+  if (t <= 0) return 0;
+  if (t >= 1) return 1;
+  if (t < 0.22) {
+    const u = t / 0.22;
+    return u * u * 0.08;
+  }
+  if (t < 0.46) {
+    const u = (t - 0.22) / 0.24;
+    return 0.08 + u * 0.5;
+  }
+  const u = (t - 0.46) / 0.54;
+  return 0.58 + (1 - (1 - u) ** 4) * 0.42;
+}
+
 export function animateNumber(options: {
   from: number;
   to: number;

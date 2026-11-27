@@ -7,7 +7,7 @@ import { Wheel } from '../../components/Wheel';
 import { useApp } from '../../context/AppContext';
 import { useLaunch } from '../../hooks/useLaunch';
 import { useMounted, useSecret } from '../../hooks/useSecret';
-import { animateNumber, easeSuspense, wait } from '../../lib/cx';
+import { animateNumber, easeWheel, wait } from '../../lib/cx';
 import { SPIN_PRESETS, optionProblem } from '../../lib/games';
 import { alignColors } from '../../lib/options';
 import { resolveIndex } from '../../lib/random';
@@ -24,6 +24,7 @@ export function SecretSpin() {
   const [winner, setWinner] = useState('');
   const [beat, setBeat] = useState('');
   const groupRef = useRef<SVGGElement>(null);
+  const pointerRef = useRef<SVGGElement>(null);
   const rotationRef = useRef(centeredRotation(0, Math.max(launch.options.length, 2)));
   const [rest, setRest] = useState(rotationRef.current);
   const cancelRef = useRef<(() => void) | null>(null);
@@ -32,7 +33,19 @@ export function SecretSpin() {
 
   function paint(deg: number) {
     rotationRef.current = deg;
-    if (groupRef.current) groupRef.current.style.transform = `rotate(${deg}deg)`;
+    const node = groupRef.current;
+    if (!node) return;
+    node.setAttribute('transform', `rotate(${deg} 160 160)`);
+    node.style.transform = 'none';
+  }
+
+  function clickPointer() {
+    const node = pointerRef.current;
+    if (!node) return;
+    node.style.transform = 'rotate(-16deg)';
+    window.setTimeout(() => {
+      if (pointerRef.current) pointerRef.current.style.transform = 'rotate(0deg)';
+    }, 90);
   }
 
   useLayoutEffect(() => {
@@ -67,8 +80,10 @@ export function SecretSpin() {
     if (busy || problem) return;
     const used = options.map((option) => option.trim());
     const index = resolveIndex(used.length, secret);
-    const turns = reduceMotion ? 1 : 8 + Math.floor(Math.random() * 3);
+    const turns = reduceMotion ? 1 : 14 + Math.floor(Math.random() * 3);
     const target = rotationForSegment(index, used.length, turns, rotationRef.current);
+    const slice = 360 / used.length;
+    const settle = Math.min(6, slice * 0.22);
     setShow(false);
     setBeat('');
     setBusy(true);
@@ -78,22 +93,45 @@ export function SecretSpin() {
     cancelRef.current = animateNumber({
       from: rotationRef.current,
       to: target,
-      duration: reduceMotion ? 480 : 10800,
-      ease: easeSuspense,
+      duration: reduceMotion ? 520 : 18000,
+      ease: easeWheel,
       onUpdate: (value) => {
         paint(value);
         const seg = segmentIndexAtRotation(value, used.length);
         if (seg !== last) {
           last = seg;
-          if (!reduceMotion) play('tick');
+          if (!reduceMotion) {
+            play('tick');
+            clickPointer();
+          }
         }
       },
       onDone: () => {
         void (async () => {
           paint(target);
+          if (!reduceMotion) {
+            const wobble = [settle, -settle * 0.65, settle * 0.28, 0];
+            let from = target;
+            for (const amp of wobble) {
+              const next = target + amp;
+              await new Promise<void>((resolve) => {
+                cancelRef.current?.();
+                cancelRef.current = animateNumber({
+                  from,
+                  to: next,
+                  duration: 220,
+                  onUpdate: paint,
+                  onDone: () => resolve(),
+                });
+              });
+              from = next;
+              if (!alive.current) return;
+            }
+          }
+          paint(target);
           setRest(normalizeDeg(target));
           setBeat('Hold on…');
-          await wait(reduceMotion ? 420 : 1300);
+          await wait(reduceMotion ? 420 : 1700);
           if (!alive.current) return;
           setBeat('');
           const landed = segmentIndexAtRotation(target, used.length);
@@ -108,7 +146,7 @@ export function SecretSpin() {
       <section className="relative mt-4 rounded-[28px] border-4 border-white bg-white/80 p-4 pt-14 shadow-soft">
         <SecretHost options={options} value={secret} onChange={setSecret} />
         <div className="relative mx-auto w-full max-w-[420px]">
-          <Wheel ref={groupRef} options={options} colors={colors} rotation={rest} />
+          <Wheel ref={groupRef} pointerRef={pointerRef} options={options} colors={colors} rotation={rest} />
           {options.length >= 2 ? (
             <button
               type="button"

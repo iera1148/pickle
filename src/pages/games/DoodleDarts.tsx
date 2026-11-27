@@ -6,7 +6,7 @@ import { SecretHost } from '../../components/SecretHost';
 import { useApp } from '../../context/AppContext';
 import { useLaunch } from '../../hooks/useLaunch';
 import { useMounted, useSecret } from '../../hooks/useSecret';
-import { animateNumber, easeSuspense, wait } from '../../lib/cx';
+import { animateNumber, easeWheel, wait } from '../../lib/cx';
 import { dartAngleForSegment, segmentIndexAtDartAngle } from '../../lib/darts';
 import { optionProblem } from '../../lib/games';
 import { colorForIndex } from '../../lib/options';
@@ -53,7 +53,7 @@ export function DoodleDarts() {
         from,
         to,
         duration,
-        ease: suspense ? easeSuspense : undefined,
+        ease: suspense ? easeWheel : undefined,
         onUpdate: (radius) => paint(index, radius),
         onDone: () => resolve(),
       });
@@ -70,23 +70,23 @@ export function DoodleDarts() {
     setBusy(true);
     play('whoosh');
     const hang = 124;
-    await glide(168, hang, reduceMotion ? 280 : 2600, index, true);
+    await glide(168, hang, reduceMotion ? 280 : 4200, index, true);
     if (!alive.current) return;
     setBeat('Hanging…');
     if (!reduceMotion) {
-      const wobbles = [136, 112, 130, 118];
+      const wobbles = [142, 108, 134, 112, 128, 116];
       let from = hang;
       for (const radius of wobbles) {
-        await glide(from, radius, 260, index);
+        await glide(from, radius, 420, index);
         from = radius;
         if (!alive.current) return;
       }
     }
-    await glide(reduceMotion ? hang : 118, 82, reduceMotion ? 180 : 720, index, true);
+    await glide(reduceMotion ? hang : 116, 82, reduceMotion ? 180 : 1600, index, true);
     if (!alive.current) return;
     paint(index, 82);
     play('thud');
-    await wait(reduceMotion ? 360 : 950);
+    await wait(reduceMotion ? 360 : 1400);
     if (!alive.current) return;
     setBeat('');
     const angle = dartAngleForSegment(index, used.length);

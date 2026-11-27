@@ -6,7 +6,7 @@ import { SecretHost } from '../../components/SecretHost';
 import { useApp } from '../../context/AppContext';
 import { useLaunch } from '../../hooks/useLaunch';
 import { useMounted, useSecret } from '../../hooks/useSecret';
-import { animateNumber, easeSuspense, wait } from '../../lib/cx';
+import { animateNumber, easeWheel, wait } from '../../lib/cx';
 import { optionProblem } from '../../lib/games';
 import { coinRotationForFace, faceAtRotation, type CoinFace } from '../../lib/coin';
 import { resolveIndex } from '../../lib/random';
@@ -49,7 +49,7 @@ export function FlipIt() {
         from,
         to,
         duration,
-        ease: suspense ? easeSuspense : undefined,
+        ease: suspense ? easeWheel : undefined,
         onUpdate: paint,
         onDone: () => resolve(),
       });
@@ -60,25 +60,25 @@ export function FlipIt() {
     if (busy || problem) return;
     const used = [options[0].trim(), options[1].trim()];
     const face: CoinFace = resolveIndex(2, secret !== null && secret > 1 ? null : secret) === 0 ? 'heads' : 'tails';
-    const turns = reduceMotion ? 2 : 8 + Math.floor(Math.random() * 2);
+    const turns = reduceMotion ? 2 : 12 + Math.floor(Math.random() * 3);
     const target = coinRotationForFace(face, turns, rotationRef.current);
     setShow(false);
     setBeat('');
     setBusy(true);
     play('whoosh');
-    await glide(rotationRef.current, target, reduceMotion ? 460 : 5600, true);
+    await glide(rotationRef.current, target, reduceMotion ? 460 : 11000, true);
     if (!alive.current) return;
     const wobble = reduceMotion ? [5, 0] : [16, -11, 7, -3, 0];
     let from = target;
     for (const amp of wobble) {
       const next = target + amp;
-      await glide(from, next, reduceMotion ? 70 : 240);
+      await glide(from, next, reduceMotion ? 70 : 280);
       from = next;
       if (!alive.current) return;
     }
     paint(target);
     setBeat('Almost…');
-    await wait(reduceMotion ? 380 : 1100);
+    await wait(reduceMotion ? 380 : 1600);
     if (!alive.current) return;
     setBeat('');
     const landed = faceAtRotation(target);

@@ -7,7 +7,7 @@ import { SecretHost } from '../../components/SecretHost';
 import { useApp } from '../../context/AppContext';
 import { useLaunch } from '../../hooks/useLaunch';
 import { useMounted, useSecret } from '../../hooks/useSecret';
-import { animateNumber, cx, easeSuspense, wait } from '../../lib/cx';
+import { animateNumber, cx, easeWheel, wait } from '../../lib/cx';
 import { optionProblem } from '../../lib/games';
 import { dedupeOptions, pickWinners } from '../../lib/picker';
 import { indexAtReelTranslate, reelTranslateForIndex } from '../../lib/reel';
@@ -81,7 +81,7 @@ export function RandomPicker() {
   async function decelerate(finalLabel: string, names: string[]) {
     const decoys = names.map((name) => name.trim()).filter((name) => name && name !== finalLabel);
     const source = decoys.length ? decoys : names;
-    const steps = reduceMotion ? 4 : 14;
+    const steps = reduceMotion ? 4 : 16;
     setSlam(false);
     for (let i = 0; i < steps; i++) {
       if (!alive.current) return;
@@ -90,13 +90,13 @@ export function RandomPicker() {
       setSlam(last);
       if (last) play('thud');
       else if (!reduceMotion) play('tick');
-      await wait(reduceMotion ? 50 : 70 + i * 28);
+      await wait(reduceMotion ? 50 : 80 + i * i * 8);
     }
   }
 
   async function scramble(name: string) {
     const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-    const steps = reduceMotion ? 3 : 12;
+    const steps = reduceMotion ? 3 : 16;
     setSlam(false);
     for (let step = 0; step <= steps; step++) {
       if (!alive.current) return;
@@ -111,7 +111,7 @@ export function RandomPicker() {
         .join('');
       setStageText(frame);
       setSlam(step === steps);
-      await wait(reduceMotion ? 24 : 50 + step * 22);
+      await wait(reduceMotion ? 24 : 40 + step * step * 6);
     }
     play('thud');
   }
@@ -143,7 +143,7 @@ export function RandomPicker() {
       const count = pool.length;
       const parked = count ? ((offsetRef.current % count) + count) % count : 0;
       paint(parked);
-      const target = reelTranslateForIndex(reelIndex, count, reduceMotion ? 1 : 7);
+      const target = reelTranslateForIndex(reelIndex, count, reduceMotion ? 1 : 10);
       setStageText('Spinning the names…');
       await new Promise<void>((resolve) => {
         let last = -1;
@@ -151,8 +151,8 @@ export function RandomPicker() {
         cancelRef.current = animateNumber({
           from: parked,
           to: target,
-          duration: reduceMotion ? 420 : 8200,
-          ease: easeSuspense,
+          duration: reduceMotion ? 420 : 15000,
+          ease: easeWheel,
           onUpdate: (value) => {
             paint(value);
             const idx = indexAtReelTranslate(value, count);
@@ -170,7 +170,7 @@ export function RandomPicker() {
       if (!alive.current) return;
       const landed = pool[indexAtReelTranslate(target, count)];
       const rest = result.winners.filter((item) => item.index !== landed?.index).map((item) => item.value);
-      await wait(reduceMotion ? 280 : 700);
+      await wait(reduceMotion ? 280 : 1200);
       if (!alive.current) return;
       setStageText([landed?.value, ...rest].filter(Boolean).join(' · '));
       setSlam(true);
@@ -178,7 +178,7 @@ export function RandomPicker() {
     }
 
     if (!alive.current) return;
-    await wait(reduceMotion ? 360 : 900);
+    await wait(reduceMotion ? 360 : 1200);
     if (!alive.current) return;
     setWinner(label);
     setShow(true);

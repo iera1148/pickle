@@ -9,7 +9,7 @@ import { dedupeOptions, parseList, pickWinners } from '../src/lib/picker';
 import { mulberry32, randomIndex, resolveIndex } from '../src/lib/random';
 import { leaderAt, planRace } from '../src/lib/race';
 import { indexAtReelTranslate, reelTranslateForIndex } from '../src/lib/reel';
-import { easeSuspense } from '../src/lib/cx';
+import { easeSuspense, easeWheel } from '../src/lib/cx';
 import { centeredRotation, rotationForSegment, segmentIndexAtRotation } from '../src/lib/spin';
 import { createMemoryStorage, loadHistory, loadLists, loadSettings, saveHistory, saveLists, saveSettings, STORAGE_KEYS } from '../src/lib/storage';
 import type { HistoryEntry } from '../src/types';
@@ -145,6 +145,31 @@ describe('suspense easing', () => {
       expect(value).toBeGreaterThanOrEqual(previous);
       expect(value).toBeLessThanOrEqual(1);
       previous = value;
+    }
+  });
+
+  it('spins like a wheel and still ends at exactly 1', () => {
+    expect(easeWheel(0)).toBe(0);
+    expect(easeWheel(1)).toBe(1);
+    let previous = -1;
+    for (let step = 0; step <= 40; step++) {
+      const value = easeWheel(step / 40);
+      expect(value).toBeGreaterThanOrEqual(previous);
+      expect(value).toBeLessThanOrEqual(1);
+      previous = value;
+    }
+  });
+
+  it('keeps a wheel settle wobble on the forced slice', () => {
+    for (let count = 2; count <= 24; count++) {
+      const slice = 360 / count;
+      const amp = Math.min(6, slice * 0.22);
+      for (let index = 0; index < count; index++) {
+        const target = rotationForSegment(index, count, 14, 33);
+        expect(segmentIndexAtRotation(target, count)).toBe(index);
+        expect(segmentIndexAtRotation(target + amp, count)).toBe(index);
+        expect(segmentIndexAtRotation(target - amp * 0.65, count)).toBe(index);
+      }
     }
   });
 

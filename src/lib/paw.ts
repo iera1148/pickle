@@ -10,7 +10,7 @@ export function pawPath(count: number, target: number, rng: () => number = Math.
     if (idx === target) idx = (idx + 1) % count;
     return idx;
   };
-  const looks = 6 + Math.floor(rng() * 3);
+  const looks = 9 + Math.floor(rng() * 3);
   const path: number[] = [];
   for (let i = 0; i < looks; i++) {
     let idx = other();

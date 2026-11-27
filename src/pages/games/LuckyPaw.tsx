@@ -42,21 +42,23 @@ export function LuckyPaw() {
       const last = step === path.length - 1;
       const fakeOut = !last && path[step] === index;
       if (last) {
-        await wait(reduceMotion ? 80 : 980);
+        await wait(reduceMotion ? 80 : 1700);
         if (!alive.current) return;
         setTapping(true);
         play('thud');
-        await wait(reduceMotion ? 80 : 700);
+        await wait(reduceMotion ? 80 : 900);
       } else if (fakeOut) {
+        setTapping(true);
         play('tick');
-        await wait(reduceMotion ? 60 : 820);
+        await wait(reduceMotion ? 60 : 1100);
+        setTapping(false);
       } else {
         play('tick');
-        await wait(reduceMotion ? 50 : 420 + step * 35);
+        await wait(reduceMotion ? 50 : 520 + step * 80);
       }
     }
     if (!alive.current) return;
-    await wait(reduceMotion ? 280 : 700);
+    await wait(reduceMotion ? 280 : 1100);
     if (!alive.current) return;
     const name = used[path[path.length - 1]] ?? used[index];
     setWinner(name);
