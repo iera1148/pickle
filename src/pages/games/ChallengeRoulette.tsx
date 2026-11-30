@@ -11,7 +11,7 @@ import { DEFAULT_CHALLENGES, optionProblem } from '../../lib/games';
 import { resolveIndex } from '../../lib/random';
 import { indexAtReelTranslate, reelTranslateForIndex } from '../../lib/reel';
 
-const ITEM_H = 76;
+const ITEM_H = 112;
 
 export function ChallengeRoulette() {
   const { question, setQuestion, options, setOptions } = useLaunch(DEFAULT_CHALLENGES);
@@ -88,13 +88,13 @@ export function ChallengeRoulette() {
 
   return (
     <GameShell emoji="🎲" title="Challenge Roulette" question={question} onQuestion={setQuestion}>
-      <section className="relative mt-4 rounded-[28px] border-4 border-white bg-white/80 p-4 pt-14 shadow-soft">
+      <section className="stage-wide relative mt-4 rounded-[28px] border-4 border-white bg-white/80 p-4 pt-14 shadow-soft">
         <SecretHost options={options} value={secret} onChange={setSecret} />
-        <div className="relative mx-auto h-[228px] max-w-lg overflow-hidden rounded-[28px] bg-[#fff1f5]">
-          <div className="pointer-events-none absolute inset-x-3 top-[76px] z-10 h-[76px] rounded-2xl border-4 border-accent bg-white/20" />
+        <div className="relative mx-auto h-[336px] overflow-hidden rounded-[28px] bg-[#fff1f5]">
+          <div className="pointer-events-none absolute inset-x-3 top-[112px] z-10 h-[112px] rounded-2xl border-4 border-accent bg-white/20" />
           <div ref={stripRef}>
             {copies.map((challenge, index) => (
-              <div key={`${challenge}-${index}`} className="grid h-[76px] place-items-center px-6 text-center font-display text-xl">
+              <div key={`${challenge}-${index}`} className="grid h-[112px] place-items-center px-6 text-center font-display text-2xl sm:text-3xl">
                 {challenge}
               </div>
             ))}

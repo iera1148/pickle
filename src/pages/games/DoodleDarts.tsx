@@ -108,9 +108,9 @@ export function DoodleDarts() {
 
   return (
     <GameShell emoji="🎯" title="Doodle Darts" question={question} onQuestion={setQuestion}>
-      <section className="relative mt-4 rounded-[28px] border-4 border-white bg-white/80 p-4 pt-14 text-center shadow-soft">
+      <section className="stage-board relative mt-4 rounded-[28px] border-4 border-white bg-white/80 px-1 pb-4 pt-14 text-center shadow-soft">
         <SecretHost options={options} value={secret} onChange={setSecret} />
-        <div className="relative mx-auto w-full max-w-[420px]">
+        <div className="relative">
           <svg viewBox="0 0 320 320" className="w-full" role="img" aria-label="Dartboard">
             {count >= 2
               ? options.map((option, index) => {

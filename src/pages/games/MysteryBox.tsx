@@ -103,7 +103,7 @@ export function MysteryBox() {
 
   return (
     <GameShell emoji="🎁" title="Mystery Box" question={question} onQuestion={setQuestion}>
-      <section className="relative mt-4 rounded-[28px] border-4 border-white bg-white/80 p-4 pt-14 shadow-soft">
+      <section className="stage-wide relative mt-4 rounded-[28px] border-4 border-white bg-white/80 p-4 pt-14 shadow-soft">
         <SecretHost options={options} value={secret} onChange={setSecret}>
           {secret !== null ? (
             <label className="mt-3 block font-ui text-sm">
@@ -123,7 +123,7 @@ export function MysteryBox() {
             </label>
           ) : null}
         </SecretHost>
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+        <div className="mt-2 grid min-h-[42dvh] grid-cols-2 content-center gap-4 sm:grid-cols-4 sm:gap-6">
           {options.map((_, index) => {
             const isOpen = opened === index;
             return (

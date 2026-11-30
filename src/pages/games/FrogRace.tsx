@@ -107,7 +107,7 @@ export function FrogRace() {
 
   return (
     <GameShell emoji="🐸" title="Frog Race" question={question} onQuestion={setQuestion}>
-      <section className="relative mt-4 overflow-hidden rounded-[28px] border-4 border-white bg-[#e7fff1] p-4 pt-14 shadow-soft">
+      <section className="stage-wide relative mt-4 overflow-hidden rounded-[28px] border-4 border-white bg-[#e7fff1] p-4 pt-14 shadow-soft">
         <SecretHost options={options} value={secret} onChange={setSecret} />
         <div className="pointer-events-none absolute inset-x-8 top-16 flex justify-between opacity-70" aria-hidden="true">
           <span className="h-8 w-8 rounded-full bg-[#86efac]" />
@@ -121,9 +121,9 @@ export function FrogRace() {
         ) : null}
         <div className="space-y-2">
           {options.map((name, index) => (
-            <div key={`${name}-${index}`} className="grid grid-cols-[5.5rem_1fr] items-center gap-2">
-              <p className="truncate font-ui text-sm">{name}</p>
-              <div className="relative h-14 overflow-hidden rounded-full border-2 border-white bg-[#b7f0c8]">
+            <div key={`${name}-${index}`} className="grid grid-cols-[6.5rem_1fr] items-center gap-3 sm:grid-cols-[9rem_1fr]">
+              <p className="truncate font-ui text-base sm:text-lg">{name}</p>
+              <div className="relative h-20 overflow-hidden rounded-full border-2 border-white bg-[#b7f0c8] sm:h-28">
                 <span className="absolute bottom-1 left-[18%] h-3 w-6 rounded-full bg-[#8d6e63]/80" aria-hidden="true" />
                 <span className="absolute right-[22%] top-1 h-4 w-4 rounded-full bg-[#4ade80]" aria-hidden="true" />
                 <span className="absolute bottom-0 right-[16%] top-0 w-1.5 rounded-full bg-white" aria-hidden="true" />

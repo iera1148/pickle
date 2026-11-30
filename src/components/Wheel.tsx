@@ -26,7 +26,7 @@ export const Wheel = forwardRef<
   const count = options.length;
   if (count < 2) {
     return (
-      <div className="grid aspect-square w-full max-w-[420px] place-items-center rounded-full border-4 border-dashed border-[var(--line)] bg-white/70 p-6 text-center font-display text-xl text-ink-soft">
+      <div className="stage-board grid aspect-square place-items-center rounded-full border-4 border-dashed border-[var(--line)] bg-white/70 p-6 text-center font-display text-xl text-ink-soft">
         Add at least two options
       </div>
     );
@@ -36,7 +36,7 @@ export const Wheel = forwardRef<
   const radius = 142;
   const slice = 360 / count;
   return (
-    <svg viewBox="0 0 320 320" className="w-full max-w-[420px] drop-shadow-sm" role="img" aria-label="Decision wheel">
+    <svg viewBox="0 0 320 320" className="w-full drop-shadow-sm" role="img" aria-label="Decision wheel">
       <g ref={ref} style={{ transformBox: 'view-box', transformOrigin: '160px 160px' }}>
         {options.map((option, index) => {
           const start = index * slice;

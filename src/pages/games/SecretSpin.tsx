@@ -144,9 +144,9 @@ export function SecretSpin() {
 
   return (
     <GameShell emoji="🎡" title="Secret Spin" question={question} onQuestion={setQuestion}>
-      <section className="relative mt-4 rounded-[28px] border-4 border-white bg-white/80 p-4 pt-14 shadow-soft">
+      <section className="stage-board relative mt-4 rounded-[28px] border-4 border-white bg-white/80 px-1 pb-4 pt-14 shadow-soft">
         <SecretHost options={options} value={secret} onChange={setSecret} />
-        <div className="relative mx-auto w-full max-w-[420px]">
+        <div className="relative">
           <Wheel ref={groupRef} pointerRef={pointerRef} options={options} colors={colors} rotation={rest} />
           {options.length >= 2 ? (
             <button
@@ -154,17 +154,17 @@ export function SecretSpin() {
               data-testid="spin-button"
               disabled={busy || Boolean(problem)}
               onClick={spin}
-              className="absolute left-1/2 top-1/2 grid h-[18%] w-[18%] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-ink font-display text-sm text-white shadow-pop disabled:opacity-50 sm:text-base"
+              className="absolute left-1/2 top-1/2 grid h-[18%] w-[18%] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-ink font-display text-lg text-white shadow-pop disabled:opacity-50 sm:text-3xl"
             >
               {busy ? '…' : 'SPIN'}
             </button>
           ) : null}
-          {beat ? (
-            <p className="mt-3 text-center font-display text-2xl text-ink-soft" data-testid="spin-beat">
-              {beat}
-            </p>
-          ) : null}
         </div>
+        {beat ? (
+          <p className="mt-3 text-center font-display text-2xl text-ink-soft" data-testid="spin-beat">
+            {beat}
+          </p>
+        ) : null}
         <PlayNote
           message={problem}
           onTrim={options.length > 24 ? () => setOptions(options.slice(0, 24)) : undefined}

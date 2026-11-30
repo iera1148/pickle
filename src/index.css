@@ -188,9 +188,19 @@ select {
   outline-offset: 2px;
 }
 
+.stage-wide {
+  width: min(96vw, 1200px);
+  margin-left: calc(50% - min(48vw, 600px));
+}
+
+.stage-board {
+  width: min(98vw, 92dvh, 980px);
+  margin-left: calc(50% - min(49vw, 46dvh, 490px));
+}
+
 .coin-scene {
-  width: min(240px, 72vw);
-  height: min(240px, 72vw);
+  width: min(90vw, 74dvh, 720px);
+  height: min(90vw, 74dvh, 720px);
   margin: 0 auto;
   perspective: 900px;
 }

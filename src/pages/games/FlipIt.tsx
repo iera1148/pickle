@@ -93,7 +93,7 @@ export function FlipIt() {
 
   return (
     <GameShell emoji="🪙" title="Flip It!" question={question} onQuestion={setQuestion}>
-      <section className="relative mt-4 rounded-[28px] border-4 border-white bg-white/80 p-6 pt-14 text-center shadow-soft">
+      <section className="stage-wide relative mt-4 rounded-[28px] border-4 border-white bg-white/80 p-6 pt-14 text-center shadow-soft">
         <SecretHost options={options.slice(0, 2)} value={secret !== null && secret > 1 ? null : secret} onChange={setSecret} />
         <div className="coin-scene">
           <div ref={coinRef} className="coin">

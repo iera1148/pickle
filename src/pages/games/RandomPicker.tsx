@@ -14,7 +14,7 @@ import { indexAtReelTranslate, reelTranslateForIndex } from '../../lib/reel';
 import { STORAGE_KEYS } from '../../lib/storage';
 
 const STARTERS = ['Aisha', 'Ben', 'Chloe', 'Diego', 'Elena', 'Farid'];
-const ITEM_H = 72;
+const ITEM_H = 108;
 type PickerStyle = 'popup' | 'card' | 'slot' | 'letters';
 
 function loadExcluded(): string[] {
@@ -214,7 +214,7 @@ export function RandomPicker() {
 
   return (
     <GameShell emoji="✨" title="Random Picker" question={launch.question} onQuestion={launch.setQuestion}>
-      <section className="relative mt-4 rounded-[28px] border-4 border-white bg-white/80 p-4 pt-14 shadow-soft">
+      <section className="stage-wide relative mt-4 rounded-[28px] border-4 border-white bg-white/80 p-4 pt-14 shadow-soft">
         <SecretHost options={options} value={secret} onChange={setSecret}>
           <p className="mt-2 text-sm text-ink-soft">Secret pick applies to the next single draw. A batch of winners stays a fair shuffle.</p>
         </SecretHost>
@@ -232,11 +232,11 @@ export function RandomPicker() {
           ))}
         </div>
         {style === 'slot' ? (
-          <div className="relative mx-auto mt-4 h-[216px] overflow-hidden rounded-3xl bg-chip">
-            <div className="pointer-events-none absolute inset-x-3 top-[72px] z-10 h-[72px] rounded-2xl border-4 border-accent" />
+          <div className="relative mx-auto mt-4 h-[324px] overflow-hidden rounded-3xl bg-chip">
+            <div className="pointer-events-none absolute inset-x-3 top-[108px] z-10 h-[108px] rounded-2xl border-4 border-accent" />
             <div ref={stripRef}>
               {(copies.length ? copies : ['Add names']).map((name, index) => (
-                <div key={`${name}-${index}`} className="grid h-[72px] place-items-center font-display text-2xl">
+                <div key={`${name}-${index}`} className="grid h-[108px] place-items-center font-display text-4xl">
                   {name}
                 </div>
               ))}
@@ -248,8 +248,8 @@ export function RandomPicker() {
             {slam ? stageText : ' '}
           </p>
         ) : (
-          <div className="mt-4 grid min-h-28 place-items-center rounded-3xl bg-butter px-4 py-6 text-center">
-            <p data-testid="picker-stage" className={cx('font-display text-3xl leading-tight', slam && 'slam-in')}>
+          <div className="mt-4 grid min-h-[38dvh] place-items-center rounded-3xl bg-butter px-4 py-8 text-center">
+            <p data-testid="picker-stage" className={cx('font-display text-4xl leading-tight sm:text-6xl', slam && 'slam-in')}>
               {stageText}
             </p>
           </div>

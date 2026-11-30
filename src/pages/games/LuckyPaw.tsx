@@ -70,22 +70,22 @@ export function LuckyPaw() {
 
   return (
     <GameShell emoji="🐾" title="Lucky Paw" question={question} onQuestion={setQuestion}>
-      <section className="relative mt-4 rounded-[28px] border-4 border-white bg-white/80 p-4 pt-14 shadow-soft">
+      <section className="stage-wide relative mt-4 rounded-[28px] border-4 border-white bg-white/80 p-4 pt-14 shadow-soft">
         <SecretHost options={options} value={secret} onChange={setSecret} />
-        <div className="relative pl-16">
+        <div className="relative pl-28 sm:pl-36">
           <motion.div
             className="absolute left-0"
-            animate={{ top: highlight * 64 }}
+            animate={{ top: highlight * 112 }}
             transition={reduceMotion ? { duration: 0.01 } : { type: 'spring', bounce: 0.28, duration: 0.7 }}
           >
             <CatSprite tapping={tapping} />
           </motion.div>
-          <div className="space-y-2">
+          <div>
             {options.map((option, index) => (
               <div
                 key={`${option}-${index}`}
                 className={cx(
-                  'flex h-14 items-center rounded-2xl border-4 px-3 font-display text-lg',
+                  'flex h-28 items-center rounded-2xl border-4 px-4 font-display text-2xl sm:text-3xl',
                   index === highlight ? 'border-accent bg-butter' : 'border-transparent bg-chip',
                 )}
               >
