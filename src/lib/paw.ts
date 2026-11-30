@@ -10,11 +10,19 @@ export function pawPath(count: number, target: number, rng: () => number = Math.
     if (idx === target) idx = (idx + 1) % count;
     return idx;
   };
-  const looks = 9 + Math.floor(rng() * 3);
+  const looks = 16 + Math.floor(rng() * 6);
   const path: number[] = [];
   for (let i = 0; i < looks; i++) {
     let idx = other();
     if (path.length > 0 && idx === path[path.length - 1]) idx = (idx + 1) % count;
+    path.push(idx);
+  }
+  path.push(target);
+  const dodge = other();
+  path.push(dodge === target ? (target + 1) % count : dodge);
+  for (let i = 0; i < 5; i++) {
+    let idx = other();
+    if (idx === path[path.length - 1]) idx = (idx + 1) % count;
     path.push(idx);
   }
   const leave = other();

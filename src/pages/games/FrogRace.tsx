@@ -10,6 +10,7 @@ import { useMounted, useSecret } from '../../hooks/useSecret';
 import { animateNumber, easeWheel, wait } from '../../lib/cx';
 import { FROG_COLORS, optionProblem } from '../../lib/games';
 import { randomIndex, resolveIndex } from '../../lib/random';
+import { pullSecret } from '../../lib/secret';
 import { leaderAt, planRace } from '../../lib/race';
 
 const STARTERS = ['Ribbit', 'Hop', 'Splash', 'Pebble'];
@@ -43,7 +44,7 @@ export function FrogRace() {
   async function start() {
     if (busy || problem) return;
     const used = options.map((option) => option.trim());
-    const index = resolveIndex(used.length, secret);
+    const index = resolveIndex(used.length, pullSecret(setSecret, used.length));
     const plan = planRace(used.length, index);
     setShow(false);
     setWinnerIndex(null);
@@ -53,23 +54,23 @@ export function FrogRace() {
       if (!alive.current) return;
       setCountLabel(label);
       play('beep');
-      await wait(reduceMotion ? 80 : 860);
+      await wait(reduceMotion ? 80 : 1600);
     }
     if (!alive.current) return;
     setCountLabel('GO!');
     play('go');
-    await wait(reduceMotion ? 70 : 520);
+    await wait(reduceMotion ? 70 : 1200);
     if (!alive.current) return;
     setCountLabel(null);
     setPhase('racing');
-    const duration = reduceMotion ? 700 : 18000;
+    const duration = reduceMotion ? 700 : 34000;
     const earlyPuff = randomIndex(used.length);
     setPuff(earlyPuff);
-    window.setTimeout(() => setPuff(null), reduceMotion ? 80 : 1800);
+    window.setTimeout(() => setPuff(null), reduceMotion ? 80 : 3200);
     window.setTimeout(() => {
       if (!alive.current) return;
       setPuff((index + 1) % used.length);
-      window.setTimeout(() => setPuff(null), reduceMotion ? 80 : 1600);
+      window.setTimeout(() => setPuff(null), reduceMotion ? 80 : 2800);
     }, duration * 0.62);
     await new Promise<void>((resolve) => {
       cancelRef.current?.();
@@ -87,7 +88,7 @@ export function FrogRace() {
     if (!alive.current) return;
     for (let i = 0; i < used.length; i++) place(i, plan.positionAt(i, 1));
     setPhase('photo');
-    await wait(reduceMotion ? 450 : 2200);
+    await wait(reduceMotion ? 450 : 4200);
     if (!alive.current) return;
     const leader = leaderAt(plan, used.length, 1);
     const name = used[leader];
@@ -108,7 +109,7 @@ export function FrogRace() {
   return (
     <GameShell emoji="🐸" title="Frog Race" question={question} onQuestion={setQuestion}>
       <section className="stage-wide relative mt-4 overflow-hidden rounded-[28px] border-4 border-white bg-[#e7fff1] p-4 pt-14 shadow-soft">
-        <SecretHost options={options} value={secret} onChange={setSecret} />
+        <SecretHost options={options} queue={secret} onChange={setSecret} />
         <div className="pointer-events-none absolute inset-x-8 top-16 flex justify-between opacity-70" aria-hidden="true">
           <span className="h-8 w-8 rounded-full bg-[#86efac]" />
           <span className="mt-8 h-6 w-10 rounded-full bg-[#b08968]/70" />

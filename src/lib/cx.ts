@@ -32,9 +32,9 @@ export function easeSuspense(t: number): number {
 export function easeWheel(t: number): number {
   if (t <= 0) return 0;
   if (t >= 1) return 1;
-  if (t < 0.4) return (t / 0.4) * 0.55;
-  const u = (t - 0.4) / 0.6;
-  return 0.55 + (1 - (1 - u) ** 4) * 0.45;
+  if (t < 0.22) return (t / 0.22) * 0.48;
+  const u = (t - 0.22) / 0.78;
+  return 0.48 + (1 - (1 - u) ** 5) * 0.52;
 }
 
 export function animateNumber(options: {

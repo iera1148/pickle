@@ -1,19 +1,19 @@
 import { permutation } from './random';
 
-export function applyRemove(options: string[], index: number, secret: number | null) {
+export function applyRemove(options: string[], index: number, secret: number[]) {
   const next = options.filter((_, i) => i !== index);
-  let nextSecret = secret;
-  if (secret !== null) {
-    if (secret === index) nextSecret = null;
-    else if (secret > index) nextSecret = secret - 1;
-  }
+  const nextSecret = secret.flatMap((item) => {
+    if (item === index) return [];
+    if (item > index) return [item - 1];
+    return [item];
+  });
   return { options: next, secret: nextSecret };
 }
 
-export function applyShuffle<T>(items: T[], secret: number | null, rng?: () => number) {
+export function applyShuffle<T>(items: T[], secret: number[], rng?: () => number) {
   const perm = permutation(items.length, rng);
   const next = perm.map((i) => items[i]);
-  const nextSecret = secret === null ? null : perm.indexOf(secret);
+  const nextSecret = secret.map((item) => perm.indexOf(item)).filter((item) => item >= 0);
   return { items: next, secret: nextSecret, perm };
 }
 

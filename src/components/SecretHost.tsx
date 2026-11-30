@@ -1,24 +1,27 @@
 import { Lock } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
+import { resizeQueue, SECRET_QUEUE_MAX } from '../lib/secret';
+
+const ORDINAL = ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th', '10th'];
 
 /**
  * Host controls stay inside this popover. The trigger looks the same whether
- * a result is predetermined or not, so the public screen never advertises it.
+ * a result is queued or not, so the public screen never advertises it.
  */
 export function SecretHost({
   options,
-  value,
+  queue,
   onChange,
   children,
 }: {
   options: string[];
-  value: number | null;
-  onChange: (index: number | null) => void;
+  queue: number[];
+  onChange: (queue: number[]) => void;
   children?: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
-  const selectId = useId();
+  const countId = useId();
 
   useEffect(() => {
     if (!open) return;
@@ -36,6 +39,12 @@ export function SecretHost({
     };
   }, [open]);
 
+  function setSlot(slot: number, index: number) {
+    const next = queue.slice();
+    next[slot] = index;
+    onChange(next);
+  }
+
   return (
     <div className="absolute right-3 top-3 z-20" ref={panelRef}>
       <button
@@ -51,40 +60,50 @@ export function SecretHost({
       {open ? (
         <div
           data-testid="secret-panel"
-          className="absolute right-0 mt-2 w-64 rounded-2xl border-4 border-white bg-white p-3 text-left shadow-soft"
+          className="absolute right-0 mt-2 max-h-[70vh] w-72 overflow-y-auto rounded-2xl border-4 border-white bg-white p-3 text-left shadow-soft"
         >
           <p className="font-ui text-xs uppercase tracking-wide text-ink-soft">Only you can see this</p>
-          <label className="mt-2 flex items-center gap-2 font-body text-sm">
-            <input
-              data-testid="secret-toggle"
-              type="checkbox"
-              checked={value !== null}
-              onChange={(event) => {
-                if (!event.target.checked) onChange(null);
-                else onChange(value ?? 0);
-              }}
-            />
-            Predetermine the result
+          <label className="mt-2 block font-ui text-sm" htmlFor={countId}>
+            How many results ahead?
+            <select
+              id={countId}
+              data-testid="secret-count"
+              className="field mt-1"
+              value={queue.length}
+              disabled={options.length === 0}
+              onChange={(event) => onChange(resizeQueue(queue, Number(event.target.value), options.length))}
+            >
+              <option value={0}>Off — fair random</option>
+              {Array.from({ length: SECRET_QUEUE_MAX }, (_, count) => (
+                <option key={count + 1} value={count + 1}>
+                  {count + 1}
+                </option>
+              ))}
+            </select>
           </label>
-          {value !== null ? (
-            <label className="mt-3 block font-ui text-sm" htmlFor={selectId}>
-              Land on
-              <select
-                id={selectId}
-                data-testid="secret-option"
-                className="field mt-1"
-                value={value}
-                onChange={(event) => onChange(Number(event.target.value))}
-              >
-                {options.map((option, index) => (
-                  <option key={`${option}-${index}`} value={index}>
-                    {option || `Option ${index + 1}`}
-                  </option>
-                ))}
-              </select>
-            </label>
+          {queue.length === 0 ? (
+            <p className="mt-2 text-sm text-ink-soft">Off. The next plays are a fair random draw.</p>
           ) : (
-            <p className="mt-2 text-sm text-ink-soft">Off. This round is a fair random draw.</p>
+            <div className="mt-3 space-y-2">
+              <p className="text-sm text-ink-soft">Each play uses the next one, then it leaves the list.</p>
+              {queue.map((value, slot) => (
+                <label key={slot} className="block font-ui text-sm">
+                  {ORDINAL[slot]} play
+                  <select
+                    data-testid={`secret-slot-${slot}`}
+                    className="field mt-1"
+                    value={value}
+                    onChange={(event) => setSlot(slot, Number(event.target.value))}
+                  >
+                    {options.map((option, index) => (
+                      <option key={`${option}-${index}`} value={index}>
+                        {option || `Option ${index + 1}`}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ))}
+            </div>
           )}
           {children}
         </div>

@@ -12,6 +12,7 @@ import { assignBoxIndices } from '../../lib/boxes';
 import { wait } from '../../lib/cx';
 import { optionProblem } from '../../lib/games';
 import { colorForIndex } from '../../lib/options';
+import { consumeSecret } from '../../lib/secret';
 
 const STARTERS = ['Prize', 'Snack', 'Pass', 'Bonus turn'];
 
@@ -34,7 +35,8 @@ export function MysteryBox() {
   function reseal(nextSecret = secret, nextPin = boxPin, count = options.length) {
     if (count < 1) return;
     const pin = Math.min(Math.max(0, nextPin), count - 1);
-    const forced = nextSecret === null ? null : { optionIndex: Math.min(nextSecret, count - 1), boxIndex: pin };
+    const head = nextSecret.find((item) => Number.isInteger(item) && item >= 0 && item < count);
+    const forced = head === undefined ? null : { optionIndex: head, boxIndex: pin };
     setAssignment(assignBoxIndices(count, forced));
     setOpened(null);
     setShaking(null);
@@ -55,10 +57,10 @@ export function MysteryBox() {
     setShaking(index);
     setTease('rattle');
     play('whoosh');
-    const rattles = reduceMotion ? 1 : 7;
+    const rattles = reduceMotion ? 1 : 12;
     for (let i = 0; i < rattles; i++) {
       play('creak');
-      await wait(reduceMotion ? 180 : 640);
+      await wait(reduceMotion ? 180 : 1100);
       if (!alive.current) return;
     }
     setShaking(null);
@@ -67,14 +69,21 @@ export function MysteryBox() {
       await wait(320);
     } else {
       setLid(index);
-      await wait(1600);
+      await wait(2400);
       if (!alive.current) return;
       setLid(null);
       play('creak');
-      await wait(900);
+      await wait(1600);
       if (!alive.current) return;
       setLid(index);
-      await wait(1200);
+      await wait(2200);
+      if (!alive.current) return;
+      setLid(null);
+      play('creak');
+      await wait(1400);
+      if (!alive.current) return;
+      setLid(index);
+      await wait(1800);
       if (!alive.current) return;
       setLid(null);
     }
@@ -82,8 +91,12 @@ export function MysteryBox() {
     setTease(null);
     setOpened(index);
     play('thud');
-    await wait(reduceMotion ? 380 : 1300);
+    await wait(reduceMotion ? 380 : 2600);
     if (!alive.current) return;
+    setSecret((current) => {
+      const taken = consumeSecret(current, options.length);
+      return taken.index === null ? current : taken.queue;
+    });
     setWinner(name);
     setShow(true);
     play('fanfare');
@@ -104,8 +117,8 @@ export function MysteryBox() {
   return (
     <GameShell emoji="🎁" title="Mystery Box" question={question} onQuestion={setQuestion}>
       <section className="stage-wide relative mt-4 rounded-[28px] border-4 border-white bg-white/80 p-4 pt-14 shadow-soft">
-        <SecretHost options={options} value={secret} onChange={setSecret}>
-          {secret !== null ? (
+        <SecretHost options={options} queue={secret} onChange={setSecret}>
+          {secret.length > 0 ? (
             <label className="mt-3 block font-ui text-sm">
               Sealed inside box
               <select

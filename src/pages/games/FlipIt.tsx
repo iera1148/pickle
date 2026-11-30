@@ -10,6 +10,7 @@ import { animateNumber, easeWheel, wait } from '../../lib/cx';
 import { optionProblem } from '../../lib/games';
 import { coinRotationForFace, faceAtRotation, type CoinFace } from '../../lib/coin';
 import { resolveIndex } from '../../lib/random';
+import { pullSecret } from '../../lib/secret';
 
 export function FlipIt() {
   const { question, setQuestion, options, setOptions } = useLaunch(['Heads', 'Tails']);
@@ -59,26 +60,26 @@ export function FlipIt() {
   async function flip() {
     if (busy || problem) return;
     const used = [options[0].trim(), options[1].trim()];
-    const face: CoinFace = resolveIndex(2, secret !== null && secret > 1 ? null : secret) === 0 ? 'heads' : 'tails';
-    const turns = reduceMotion ? 2 : 12 + Math.floor(Math.random() * 3);
+    const face: CoinFace = resolveIndex(2, pullSecret(setSecret, 2)) === 0 ? 'heads' : 'tails';
+    const turns = reduceMotion ? 2 : 22 + Math.floor(Math.random() * 5);
     const target = coinRotationForFace(face, turns, rotationRef.current);
     setShow(false);
     setBeat('');
     setBusy(true);
     play('whoosh');
-    await glide(rotationRef.current, target, reduceMotion ? 460 : 11000, true);
+    await glide(rotationRef.current, target, reduceMotion ? 460 : 26000, true);
     if (!alive.current) return;
-    const wobble = reduceMotion ? [5, 0] : [16, -11, 7, -3, 0];
+    const wobble = reduceMotion ? [5, 0] : [16, -11, 7, -3, 5, -2, 0];
     let from = target;
     for (const amp of wobble) {
       const next = target + amp;
-      await glide(from, next, reduceMotion ? 70 : 280);
+      await glide(from, next, reduceMotion ? 70 : 620);
       from = next;
       if (!alive.current) return;
     }
     paint(target);
     setBeat('Almost…');
-    await wait(reduceMotion ? 380 : 1600);
+    await wait(reduceMotion ? 380 : 3400);
     if (!alive.current) return;
     setBeat('');
     const landed = faceAtRotation(target);
@@ -94,7 +95,7 @@ export function FlipIt() {
   return (
     <GameShell emoji="🪙" title="Flip It!" question={question} onQuestion={setQuestion}>
       <section className="stage-wide relative mt-4 rounded-[28px] border-4 border-white bg-white/80 p-6 pt-14 text-center shadow-soft">
-        <SecretHost options={options.slice(0, 2)} value={secret !== null && secret > 1 ? null : secret} onChange={setSecret} />
+        <SecretHost options={options.slice(0, 2)} queue={secret} onChange={setSecret} />
         <div className="coin-scene">
           <div ref={coinRef} className="coin">
             <div className="coin-face" style={{ background: 'linear-gradient(160deg, #ffe566, #ffb703)' }}>

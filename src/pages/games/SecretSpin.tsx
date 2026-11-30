@@ -11,6 +11,7 @@ import { animateNumber, easeWheel, wait } from '../../lib/cx';
 import { SPIN_PRESETS, optionProblem } from '../../lib/games';
 import { alignColors } from '../../lib/options';
 import { resolveIndex } from '../../lib/random';
+import { pullSecret } from '../../lib/secret';
 import { centeredRotation, normalizeDeg, rotationForSegment, segmentIndexAtRotation } from '../../lib/spin';
 
 export function SecretSpin() {
@@ -80,8 +81,8 @@ export function SecretSpin() {
   function spin() {
     if (busy || problem) return;
     const used = options.map((option) => option.trim());
-    const index = resolveIndex(used.length, secret);
-    const turns = reduceMotion ? 1 : 14 + Math.floor(Math.random() * 3);
+    const index = resolveIndex(used.length, pullSecret(setSecret, used.length));
+    const turns = reduceMotion ? 1 : 26 + Math.floor(Math.random() * 5);
     const target = rotationForSegment(index, used.length, turns, rotationRef.current);
     const slice = 360 / used.length;
     const settle = Math.min(6, slice * 0.22);
@@ -94,7 +95,7 @@ export function SecretSpin() {
     cancelRef.current = animateNumber({
       from: rotationRef.current,
       to: target,
-      duration: reduceMotion ? 520 : 18000,
+      duration: reduceMotion ? 520 : 36000,
       ease: easeWheel,
       onUpdate: (value) => {
         paint(value);
@@ -111,7 +112,7 @@ export function SecretSpin() {
         void (async () => {
           paint(target);
           if (!reduceMotion) {
-            const wobble = [settle, -settle * 0.65, settle * 0.28, 0];
+            const wobble = [settle, -settle * 0.65, settle * 0.4, -settle * 0.22, settle * 0.1, 0];
             let from = target;
             for (const amp of wobble) {
               const next = target + amp;
@@ -120,7 +121,7 @@ export function SecretSpin() {
                 cancelRef.current = animateNumber({
                   from,
                   to: next,
-                  duration: 220,
+                  duration: 520,
                   onUpdate: paint,
                   onDone: () => resolve(),
                 });
@@ -132,7 +133,7 @@ export function SecretSpin() {
           paint(target);
           setRest(normalizeDeg(target));
           setBeat('Hold on…');
-          await wait(reduceMotion ? 420 : 1700);
+          await wait(reduceMotion ? 420 : 3600);
           if (!alive.current) return;
           setBeat('');
           const landed = segmentIndexAtRotation(target, used.length);
@@ -145,7 +146,7 @@ export function SecretSpin() {
   return (
     <GameShell emoji="🎡" title="Secret Spin" question={question} onQuestion={setQuestion}>
       <section className="stage-board relative mt-4 rounded-[28px] border-4 border-white bg-white/80 px-1 pb-4 pt-14 shadow-soft">
-        <SecretHost options={options} value={secret} onChange={setSecret} />
+        <SecretHost options={options} queue={secret} onChange={setSecret} />
         <div className="relative">
           <Wheel ref={groupRef} pointerRef={pointerRef} options={options} colors={colors} rotation={rest} />
           {options.length >= 2 ? (

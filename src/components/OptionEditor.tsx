@@ -18,8 +18,8 @@ export function OptionEditor({
   onChange: (options: string[]) => void;
   colors?: string[];
   onColorsChange?: (colors: string[]) => void;
-  secretIndex: number | null;
-  onSecretIndex: (index: number | null) => void;
+  secretIndex: number[];
+  onSecretIndex: (index: number[]) => void;
   presets?: { name: string; items: string[] }[];
   max?: number;
 }) {
@@ -36,7 +36,7 @@ export function OptionEditor({
   const normalized = options.map((option) => option.trim().toLowerCase()).filter(Boolean);
   const hasDupes = new Set(normalized).size !== normalized.length;
 
-  function push(next: string[], secret: number | null, nextColors?: string[]) {
+  function push(next: string[], secret: number[], nextColors?: string[]) {
     onChange(next);
     onSecretIndex(secret);
     if (onColorsChange) onColorsChange(alignColors(next.length, nextColors ?? colors ?? []));
@@ -80,7 +80,7 @@ export function OptionEditor({
 
   function usePreset(items: string[]) {
     play('click');
-    push(items.slice(0, max), null, items.map((_, index) => colorForIndex(index)));
+    push(items.slice(0, max), [], items.map((_, index) => colorForIndex(index)));
   }
 
   function importList() {

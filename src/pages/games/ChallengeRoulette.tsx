@@ -9,6 +9,7 @@ import { useMounted, useSecret } from '../../hooks/useSecret';
 import { animateNumber, easeWheel, wait } from '../../lib/cx';
 import { DEFAULT_CHALLENGES, optionProblem } from '../../lib/games';
 import { resolveIndex } from '../../lib/random';
+import { pullSecret } from '../../lib/secret';
 import { indexAtReelTranslate, reelTranslateForIndex } from '../../lib/reel';
 
 const ITEM_H = 112;
@@ -26,7 +27,7 @@ export function ChallengeRoulette() {
   const cancelRef = useRef<(() => void) | null>(null);
   const alive = useMounted();
   const problem = optionProblem(options, 2, 24);
-  const copies = Array.from({ length: 16 }, () => options).flat();
+  const copies = Array.from({ length: 28 }, () => options).flat();
 
   useEffect(() => () => cancelRef.current?.(), []);
 
@@ -43,11 +44,11 @@ export function ChallengeRoulette() {
   function spin() {
     if (busy || problem) return;
     const used = options.map((option) => option.trim());
-    const index = resolveIndex(used.length, secret);
+    const index = resolveIndex(used.length, pullSecret(setSecret, used.length));
     const count = used.length;
     const parked = ((offsetRef.current % count) + count) % count;
     paint(parked);
-    const target = reelTranslateForIndex(index, count, reduceMotion ? 1 : 10);
+    const target = reelTranslateForIndex(index, count, reduceMotion ? 1 : 18);
     setShow(false);
     setBeat('');
     setBusy(true);
@@ -57,7 +58,7 @@ export function ChallengeRoulette() {
     cancelRef.current = animateNumber({
       from: parked,
       to: target,
-      duration: reduceMotion ? 480 : 16000,
+      duration: reduceMotion ? 480 : 32000,
       ease: easeWheel,
       onUpdate: (value) => {
         paint(value);
@@ -71,7 +72,7 @@ export function ChallengeRoulette() {
         void (async () => {
           paint(target);
           setBeat('Wait for it…');
-          await wait(reduceMotion ? 400 : 1800);
+          await wait(reduceMotion ? 400 : 3800);
           if (!alive.current) return;
           setBeat('');
           const landed = indexAtReelTranslate(target, count);
@@ -89,7 +90,7 @@ export function ChallengeRoulette() {
   return (
     <GameShell emoji="🎲" title="Challenge Roulette" question={question} onQuestion={setQuestion}>
       <section className="stage-wide relative mt-4 rounded-[28px] border-4 border-white bg-white/80 p-4 pt-14 shadow-soft">
-        <SecretHost options={options} value={secret} onChange={setSecret} />
+        <SecretHost options={options} queue={secret} onChange={setSecret} />
         <div className="relative mx-auto h-[336px] overflow-hidden rounded-[28px] bg-[#fff1f5]">
           <div className="pointer-events-none absolute inset-x-3 top-[112px] z-10 h-[112px] rounded-2xl border-4 border-accent bg-white/20" />
           <div ref={stripRef}>
@@ -116,7 +117,7 @@ export function ChallengeRoulette() {
             className="rounded-full bg-chip px-4 py-3 font-display"
             onClick={() => {
               setOptions(DEFAULT_CHALLENGES);
-              setSecret(null);
+              setSecret([]);
             }}
           >
             Classic challenges

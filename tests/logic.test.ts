@@ -4,6 +4,7 @@ import { coinRotationForFace, faceAtRotation } from '../src/lib/coin';
 import { dartAngleForSegment, segmentIndexAtDartAngle } from '../src/lib/darts';
 import { recommendGame } from '../src/lib/games';
 import { applyRemove, applyShuffle } from '../src/lib/options';
+import { consumeEligible, consumeSecret, resizeQueue, shiftQueue } from '../src/lib/secret';
 import { pawPath } from '../src/lib/paw';
 import { dedupeOptions, parseList, pickWinners } from '../src/lib/picker';
 import { mulberry32, randomIndex, resolveIndex } from '../src/lib/random';
@@ -205,12 +206,41 @@ describe('helpers', () => {
   it('parses, dedupes, and remaps secret indexes', () => {
     expect(parseList('A, B\nC\tD')).toEqual(['A', 'B', 'C', 'D']);
     expect(dedupeOptions(['A', ' a ', 'B', 'B'])).toEqual(['A', 'B']);
-    expect(applyRemove(['A', 'B', 'C'], 0, 2)).toEqual({ options: ['B', 'C'], secret: 1 });
-    expect(applyRemove(['A', 'B', 'C'], 1, 1)).toEqual({ options: ['A', 'C'], secret: null });
-    const shuffled = applyShuffle(['A', 'B', 'C', 'D'], 2, mulberry32(3));
+    expect(applyRemove(['A', 'B', 'C'], 0, [2, 0])).toEqual({ options: ['B', 'C'], secret: [1] });
+    expect(applyRemove(['A', 'B', 'C'], 1, [1, 2, 0])).toEqual({ options: ['A', 'C'], secret: [1, 0] });
+    const shuffled = applyShuffle(['A', 'B', 'C', 'D'], [2, 0], mulberry32(3));
     expect(shuffled.items).toHaveLength(4);
-    expect(shuffled.secret).not.toBeNull();
-    expect(shuffled.items[shuffled.secret!]).toBe('C');
+    expect(shuffled.items[shuffled.secret[0]]).toBe('C');
+    expect(shuffled.items[shuffled.secret[1]]).toBe('A');
+  });
+});
+
+describe('secret queue', () => {
+  it('plays queued results in order, then becomes random', () => {
+    let queue = resizeQueue([], 3, 4);
+    queue = [2, 0, 2];
+    const landed: number[] = [];
+    for (let play = 0; play < 3; play++) {
+      const taken = consumeSecret(queue, 4);
+      queue = taken.queue;
+      const index = resolveIndex(4, taken.index);
+      landed.push(index);
+      expect(segmentIndexAtRotation(rotationForSegment(index, 4, 8, 20), 4)).toBe(index);
+    }
+    expect(landed).toEqual([2, 0, 2]);
+    const empty = consumeSecret(queue, 4);
+    expect(empty.index).toBeNull();
+    expect(empty.queue).toEqual([]);
+    expect(resolveIndex(4, empty.index, () => 0.5)).toBe(2);
+  });
+
+  it('caps the queue at 10 and skips a result that cannot be drawn yet', () => {
+    expect(resizeQueue([1, 2, 3], 12, 5)).toHaveLength(10);
+    expect(resizeQueue([1, 2], 0, 5)).toEqual([]);
+    const skipped = consumeEligible([3, 1, 0], [0, 1]);
+    expect(skipped.index).toBe(1);
+    expect(skipped.queue).toEqual([3, 0]);
+    expect(shiftQueue([0, 2, 4], new Set([2]))).toEqual([0, 3]);
   });
 });
 

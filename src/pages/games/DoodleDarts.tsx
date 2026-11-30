@@ -11,6 +11,7 @@ import { dartAngleForSegment, segmentIndexAtDartAngle } from '../../lib/darts';
 import { optionProblem } from '../../lib/games';
 import { colorForIndex } from '../../lib/options';
 import { resolveIndex } from '../../lib/random';
+import { pullSecret } from '../../lib/secret';
 
 const STARTERS = ['Red', 'Blue', 'Gold', 'Mint'];
 
@@ -63,30 +64,30 @@ export function DoodleDarts() {
   async function throwDart() {
     if (busy || problem) return;
     const used = options.map((option) => option.trim());
-    const index = resolveIndex(used.length, secret);
+    const index = resolveIndex(used.length, pullSecret(setSecret, used.length));
     setShow(false);
     setHit(null);
     setBeat('');
     setBusy(true);
     play('whoosh');
     const hang = 124;
-    await glide(168, hang, reduceMotion ? 280 : 4200, index, true);
+    await glide(168, hang, reduceMotion ? 280 : 8000, index, true);
     if (!alive.current) return;
     setBeat('Hanging…');
     if (!reduceMotion) {
-      const wobbles = [142, 108, 134, 112, 128, 116];
+      const wobbles = [142, 108, 136, 104, 132, 110, 128, 116];
       let from = hang;
       for (const radius of wobbles) {
-        await glide(from, radius, 420, index);
+        await glide(from, radius, 780, index);
         from = radius;
         if (!alive.current) return;
       }
     }
-    await glide(reduceMotion ? hang : 116, 82, reduceMotion ? 180 : 1600, index, true);
+    await glide(reduceMotion ? hang : 116, 82, reduceMotion ? 180 : 3200, index, true);
     if (!alive.current) return;
     paint(index, 82);
     play('thud');
-    await wait(reduceMotion ? 360 : 1400);
+    await wait(reduceMotion ? 360 : 3000);
     if (!alive.current) return;
     setBeat('');
     const angle = dartAngleForSegment(index, used.length);
@@ -109,7 +110,7 @@ export function DoodleDarts() {
   return (
     <GameShell emoji="🎯" title="Doodle Darts" question={question} onQuestion={setQuestion}>
       <section className="stage-board relative mt-4 rounded-[28px] border-4 border-white bg-white/80 px-1 pb-4 pt-14 text-center shadow-soft">
-        <SecretHost options={options} value={secret} onChange={setSecret} />
+        <SecretHost options={options} queue={secret} onChange={setSecret} />
         <div className="relative">
           <svg viewBox="0 0 320 320" className="w-full" role="img" aria-label="Dartboard">
             {count >= 2

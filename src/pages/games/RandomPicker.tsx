@@ -10,6 +10,7 @@ import { useMounted, useSecret } from '../../hooks/useSecret';
 import { animateNumber, cx, easeWheel, wait } from '../../lib/cx';
 import { optionProblem } from '../../lib/games';
 import { dedupeOptions, pickWinners } from '../../lib/picker';
+import { pullEligible, shiftQueue } from '../../lib/secret';
 import { indexAtReelTranslate, reelTranslateForIndex } from '../../lib/reel';
 import { STORAGE_KEYS } from '../../lib/storage';
 
@@ -81,7 +82,7 @@ export function RandomPicker() {
   async function decelerate(finalLabel: string, names: string[]) {
     const decoys = names.map((name) => name.trim()).filter((name) => name && name !== finalLabel);
     const source = decoys.length ? decoys : names;
-    const steps = reduceMotion ? 4 : 16;
+    const steps = reduceMotion ? 4 : 24;
     setSlam(false);
     for (let i = 0; i < steps; i++) {
       if (!alive.current) return;
@@ -90,13 +91,13 @@ export function RandomPicker() {
       setSlam(last);
       if (last) play('thud');
       else if (!reduceMotion) play('tick');
-      await wait(reduceMotion ? 50 : 80 + i * i * 8);
+      await wait(reduceMotion ? 50 : 160 + i * i * 14);
     }
   }
 
   async function scramble(name: string) {
     const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-    const steps = reduceMotion ? 3 : 16;
+    const steps = reduceMotion ? 3 : 26;
     setSlam(false);
     for (let step = 0; step <= steps; step++) {
       if (!alive.current) return;
@@ -111,7 +112,7 @@ export function RandomPicker() {
         .join('');
       setStageText(frame);
       setSlam(step === steps);
-      await wait(reduceMotion ? 24 : 40 + step * step * 6);
+      await wait(reduceMotion ? 24 : 90 + step * step * 10);
     }
     play('thud');
   }
@@ -120,15 +121,16 @@ export function RandomPicker() {
     if (busy || problem) return;
     const count = Math.max(1, Math.min(pickCount, options.length));
     const blocked = excludeOn ? excluded : [];
-    const result = pickWinners(options, count, blocked, count === 1 ? secret : null);
-    if (result.winners.length === 0) {
-      setStageText('Everyone eligible has already been picked. Reset to start over.');
-      return;
-    }
-    const label = result.winners.map((item) => item.value).join(' · ');
     const pool = options
       .map((value, index) => ({ value, index }))
       .filter((item) => item.value.trim() && !blocked.includes(item.value));
+    if (pool.length === 0) {
+      setStageText('Everyone eligible has already been picked. Reset to start over.');
+      return;
+    }
+    const forced = count === 1 ? pullEligible(setSecret, pool.map((item) => item.index)) : null;
+    const result = pickWinners(options, count, blocked, forced);
+    const label = result.winners.map((item) => item.value).join(' · ');
     setBusy(true);
     setShow(false);
     setSlam(false);
@@ -143,7 +145,7 @@ export function RandomPicker() {
       const count = pool.length;
       const parked = count ? ((offsetRef.current % count) + count) % count : 0;
       paint(parked);
-      const target = reelTranslateForIndex(reelIndex, count, reduceMotion ? 1 : 10);
+      const target = reelTranslateForIndex(reelIndex, count, reduceMotion ? 1 : 16);
       setStageText('Spinning the names…');
       await new Promise<void>((resolve) => {
         let last = -1;
@@ -151,7 +153,7 @@ export function RandomPicker() {
         cancelRef.current = animateNumber({
           from: parked,
           to: target,
-          duration: reduceMotion ? 420 : 15000,
+          duration: reduceMotion ? 420 : 30000,
           ease: easeWheel,
           onUpdate: (value) => {
             paint(value);
@@ -170,7 +172,7 @@ export function RandomPicker() {
       if (!alive.current) return;
       const landed = pool[indexAtReelTranslate(target, count)];
       const rest = result.winners.filter((item) => item.index !== landed?.index).map((item) => item.value);
-      await wait(reduceMotion ? 280 : 1200);
+      await wait(reduceMotion ? 280 : 2600);
       if (!alive.current) return;
       setStageText([landed?.value, ...rest].filter(Boolean).join(' · '));
       setSlam(true);
@@ -178,7 +180,7 @@ export function RandomPicker() {
     }
 
     if (!alive.current) return;
-    await wait(reduceMotion ? 360 : 1200);
+    await wait(reduceMotion ? 360 : 2600);
     if (!alive.current) return;
     setWinner(label);
     setShow(true);
@@ -196,16 +198,12 @@ export function RandomPicker() {
     if (removeWinner) {
       const removed = new Set(result.winners.map((item) => item.index));
       setOptions((prev) => prev.filter((_, index) => !removed.has(index)));
-      setSecret((current) => {
-        if (current === null) return null;
-        if (removed.has(current)) return null;
-        return current - [...removed].filter((index) => index < current).length;
-      });
+      setSecret((current) => shiftQueue(current, removed));
     }
   }
 
   const pool = options.filter((option) => option.trim() && !(excludeOn && excluded.includes(option)));
-  const copies = Array.from({ length: 16 }, () => pool).flat();
+  const copies = Array.from({ length: 24 }, () => pool).flat();
 
   useLayoutEffect(() => {
     offsetRef.current = 0;
@@ -215,8 +213,8 @@ export function RandomPicker() {
   return (
     <GameShell emoji="✨" title="Random Picker" question={launch.question} onQuestion={launch.setQuestion}>
       <section className="stage-wide relative mt-4 rounded-[28px] border-4 border-white bg-white/80 p-4 pt-14 shadow-soft">
-        <SecretHost options={options} value={secret} onChange={setSecret}>
-          <p className="mt-2 text-sm text-ink-soft">Secret pick applies to the next single draw. A batch of winners stays a fair shuffle.</p>
+        <SecretHost options={options} queue={secret} onChange={setSecret}>
+          <p className="mt-2 text-sm text-ink-soft">A single draw uses the next queued result. A batch of winners stays a fair shuffle.</p>
         </SecretHost>
         <div className="flex flex-wrap gap-2">
           {(['popup', 'card', 'slot', 'letters'] as const).map((item) => (
@@ -302,7 +300,7 @@ export function RandomPicker() {
             onClick={() => {
               setOptions(snapshot);
               setExcluded([]);
-              setSecret(null);
+              setSecret([]);
               setStageText('Ready when you are');
             }}
           >

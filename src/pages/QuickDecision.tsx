@@ -44,7 +44,7 @@ export function QuickDecision() {
       <OptionEditor
         options={options}
         onChange={setOptions}
-        secretIndex={null}
+        secretIndex={[]}
         onSecretIndex={() => undefined}
         presets={SPIN_PRESETS}
         max={300}

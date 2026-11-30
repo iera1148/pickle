@@ -12,6 +12,7 @@ import { cx, wait } from '../../lib/cx';
 import { optionProblem } from '../../lib/games';
 import { pawPath } from '../../lib/paw';
 import { resolveIndex } from '../../lib/random';
+import { pullSecret } from '../../lib/secret';
 
 const STARTERS = ['Window seat', 'Aisle', 'Share a snack', 'Pick the playlist'];
 
@@ -30,7 +31,7 @@ export function LuckyPaw() {
   async function playPaw() {
     if (busy || problem) return;
     const used = options.map((option) => option.trim());
-    const index = resolveIndex(used.length, secret);
+    const index = resolveIndex(used.length, pullSecret(setSecret, used.length));
     const path = pawPath(used.length, index);
     setShow(false);
     setBusy(true);
@@ -42,23 +43,23 @@ export function LuckyPaw() {
       const last = step === path.length - 1;
       const fakeOut = !last && path[step] === index;
       if (last) {
-        await wait(reduceMotion ? 80 : 1700);
+        await wait(reduceMotion ? 80 : 3200);
         if (!alive.current) return;
         setTapping(true);
         play('thud');
-        await wait(reduceMotion ? 80 : 900);
+        await wait(reduceMotion ? 80 : 1800);
       } else if (fakeOut) {
         setTapping(true);
         play('tick');
-        await wait(reduceMotion ? 60 : 1100);
+        await wait(reduceMotion ? 60 : 2400);
         setTapping(false);
       } else {
         play('tick');
-        await wait(reduceMotion ? 50 : 520 + step * 80);
+        await wait(reduceMotion ? 50 : 900 + step * 70);
       }
     }
     if (!alive.current) return;
-    await wait(reduceMotion ? 280 : 1100);
+    await wait(reduceMotion ? 280 : 2400);
     if (!alive.current) return;
     const name = used[path[path.length - 1]] ?? used[index];
     setWinner(name);
@@ -71,7 +72,7 @@ export function LuckyPaw() {
   return (
     <GameShell emoji="🐾" title="Lucky Paw" question={question} onQuestion={setQuestion}>
       <section className="stage-wide relative mt-4 rounded-[28px] border-4 border-white bg-white/80 p-4 pt-14 shadow-soft">
-        <SecretHost options={options} value={secret} onChange={setSecret} />
+        <SecretHost options={options} queue={secret} onChange={setSecret} />
         <div className="relative pl-28 sm:pl-36">
           <motion.div
             className="absolute left-0"
