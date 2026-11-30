@@ -10,7 +10,7 @@ import { animateNumber, easeWheel, wait } from '../../lib/cx';
 import { optionProblem } from '../../lib/games';
 import { coinRotationForFace, faceAtRotation, type CoinFace } from '../../lib/coin';
 import { resolveIndex } from '../../lib/random';
-import { pullSecret } from '../../lib/secret';
+import { pullSecret, shiftQueue } from '../../lib/secret';
 
 export function FlipIt() {
   const { question, setQuestion, options, setOptions } = useLaunch(['Heads', 'Tails']);
@@ -20,6 +20,7 @@ export function FlipIt() {
   const [busy, setBusy] = useState(false);
   const [show, setShow] = useState(false);
   const [winner, setWinner] = useState('');
+  const [picked, setPicked] = useState<number | null>(null);
   const [beat, setBeat] = useState('');
   const coinRef = useRef<HTMLDivElement>(null);
   const rotationRef = useRef(0);
@@ -84,6 +85,7 @@ export function FlipIt() {
     setBeat('');
     const landed = faceAtRotation(target);
     const name = landed === 'heads' ? used[0] : used[1];
+    setPicked(landed === 'heads' ? 0 : 1);
     setWinner(name);
     setShow(true);
     setBusy(false);
@@ -122,7 +124,20 @@ export function FlipIt() {
       <fieldset disabled={busy} className={busy ? 'opacity-70' : undefined}>
         <OptionEditor options={options} onChange={setOptions} secretIndex={secret} onSecretIndex={setSecret} max={2} />
       </fieldset>
-      <ResultModal open={show} kicker="The coin shows" winner={winner} question={question} onClose={() => setShow(false)} onAgain={() => setShow(false)} />
+      <ResultModal
+        open={show}
+        kicker="The coin shows"
+        winner={winner}
+        question={question}
+        onClose={() => setShow(false)}
+        onAgain={() => setShow(false)}
+        onRemove={() => {
+          if (picked === null) return;
+          const removed = new Set([picked]);
+          setOptions((current) => current.filter((_, index) => !removed.has(index)));
+          setSecret((current) => shiftQueue(current, removed));
+        }}
+      />
     </GameShell>
   );
 }

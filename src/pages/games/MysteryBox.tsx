@@ -12,7 +12,7 @@ import { assignBoxIndices } from '../../lib/boxes';
 import { wait } from '../../lib/cx';
 import { optionProblem } from '../../lib/games';
 import { colorForIndex } from '../../lib/options';
-import { consumeSecret } from '../../lib/secret';
+import { consumeSecret, shiftQueue } from '../../lib/secret';
 
 const STARTERS = ['Prize', 'Snack', 'Pass', 'Bonus turn'];
 
@@ -28,6 +28,7 @@ export function MysteryBox() {
   const [lid, setLid] = useState<number | null>(null);
   const [show, setShow] = useState(false);
   const [winner, setWinner] = useState('');
+  const [picked, setPicked] = useState<number | null>(null);
   const alive = useMounted();
   const problem = optionProblem(options, 2, 8);
   const busy = shaking !== null || tease !== null;
@@ -97,6 +98,7 @@ export function MysteryBox() {
       const taken = consumeSecret(current, options.length);
       return taken.index === null ? current : taken.queue;
     });
+    setPicked(optionIndex);
     setWinner(name);
     setShow(true);
     play('fanfare');
@@ -177,7 +179,20 @@ export function MysteryBox() {
       <fieldset disabled={busy} className={busy ? 'opacity-70' : undefined}>
         <OptionEditor options={options} onChange={setOptions} secretIndex={secret} onSecretIndex={setSecret} max={8} />
       </fieldset>
-      <ResultModal open={show} kicker="Inside the box" winner={winner} question={question} onClose={() => setShow(false)} onAgain={again} />
+      <ResultModal
+        open={show}
+        kicker="Inside the box"
+        winner={winner}
+        question={question}
+        onClose={() => setShow(false)}
+        onAgain={again}
+        onRemove={() => {
+          if (picked === null) return;
+          const removed = new Set([picked]);
+          setOptions((current) => current.filter((_, index) => !removed.has(index)));
+          setSecret((current) => shiftQueue(current, removed));
+        }}
+      />
     </GameShell>
   );
 }

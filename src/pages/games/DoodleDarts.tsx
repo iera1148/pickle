@@ -11,7 +11,7 @@ import { dartAngleForSegment, segmentIndexAtDartAngle } from '../../lib/darts';
 import { optionProblem } from '../../lib/games';
 import { colorForIndex } from '../../lib/options';
 import { resolveIndex } from '../../lib/random';
-import { pullSecret } from '../../lib/secret';
+import { pullSecret, shiftQueue } from '../../lib/secret';
 
 const STARTERS = ['Red', 'Blue', 'Gold', 'Mint'];
 
@@ -28,6 +28,7 @@ export function DoodleDarts() {
   const [hit, setHit] = useState<number | null>(null);
   const [show, setShow] = useState(false);
   const [winner, setWinner] = useState('');
+  const [picked, setPicked] = useState<number | null>(null);
   const [beat, setBeat] = useState('');
   const dartRef = useRef<HTMLDivElement>(null);
   const cancelRef = useRef<(() => void) | null>(null);
@@ -94,6 +95,7 @@ export function DoodleDarts() {
     const landed = segmentIndexAtDartAngle(angle, used.length);
     const name = used[landed];
     setHit(landed);
+    setPicked(landed);
     setWinner(name);
     setBusy(false);
     setShow(true);
@@ -176,7 +178,21 @@ export function DoodleDarts() {
       <fieldset disabled={busy} className={busy ? 'opacity-70' : undefined}>
         <OptionEditor options={options} onChange={setOptions} secretIndex={secret} onSecretIndex={setSecret} max={12} />
       </fieldset>
-      <ResultModal open={show} kicker="The dart stuck in" winner={winner} question={question} onClose={() => setShow(false)} onAgain={again} />
+      <ResultModal
+        open={show}
+        kicker="The dart stuck in"
+        winner={winner}
+        question={question}
+        onClose={() => setShow(false)}
+        onAgain={again}
+        onRemove={() => {
+          if (picked === null) return;
+          const removed = new Set([picked]);
+          setOptions((current) => current.filter((_, index) => !removed.has(index)));
+          setSecret((current) => shiftQueue(current, removed));
+          setHit(null);
+        }}
+      />
     </GameShell>
   );
 }

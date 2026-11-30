@@ -3,14 +3,14 @@ import { assignBoxIndices } from '../src/lib/boxes';
 import { coinRotationForFace, faceAtRotation } from '../src/lib/coin';
 import { dartAngleForSegment, segmentIndexAtDartAngle } from '../src/lib/darts';
 import { recommendGame } from '../src/lib/games';
-import { applyRemove, applyShuffle } from '../src/lib/options';
+import { applyRemove, applyShuffle, dropPicked } from '../src/lib/options';
 import { consumeEligible, consumeSecret, resizeQueue, shiftQueue } from '../src/lib/secret';
 import { pawPath } from '../src/lib/paw';
 import { dedupeOptions, parseList, pickWinners } from '../src/lib/picker';
 import { mulberry32, randomIndex, resolveIndex } from '../src/lib/random';
 import { leaderAt, planRace } from '../src/lib/race';
 import { indexAtReelTranslate, reelTranslateForIndex } from '../src/lib/reel';
-import { easeSuspense, easeWheel } from '../src/lib/cx';
+import { easeSpinShow, easeSuspense, easeWheel } from '../src/lib/cx';
 import { centeredRotation, rotationForSegment, segmentIndexAtRotation } from '../src/lib/spin';
 import { createMemoryStorage, loadHistory, loadLists, loadSettings, saveHistory, saveLists, saveSettings, STORAGE_KEYS } from '../src/lib/storage';
 import type { HistoryEntry } from '../src/types';
@@ -149,6 +149,20 @@ describe('suspense easing', () => {
     }
   });
 
+  it('winds up, spins fast, then slows, and still ends at exactly 1', () => {
+    expect(easeSpinShow(0)).toBe(0);
+    expect(easeSpinShow(1)).toBe(1);
+    expect(easeSpinShow(0.15)).toBeCloseTo(0.08, 5);
+    expect(easeSpinShow(0.48)).toBeCloseTo(0.8, 5);
+    let previous = -1;
+    for (let step = 0; step <= 40; step++) {
+      const value = easeSpinShow(step / 40);
+      expect(value).toBeGreaterThanOrEqual(previous);
+      expect(value).toBeLessThanOrEqual(1);
+      previous = value;
+    }
+  });
+
   it('spins like a wheel and still ends at exactly 1', () => {
     expect(easeWheel(0)).toBe(0);
     expect(easeWheel(1)).toBe(1);
@@ -241,6 +255,10 @@ describe('secret queue', () => {
     expect(skipped.index).toBe(1);
     expect(skipped.queue).toEqual([3, 0]);
     expect(shiftQueue([0, 2, 4], new Set([2]))).toEqual([0, 3]);
+    expect(dropPicked(['A', 'B', 'C', 'D'], [2, 0, 3], [0])).toEqual({
+      options: ['B', 'C', 'D'],
+      secret: [1, 2],
+    });
   });
 });
 

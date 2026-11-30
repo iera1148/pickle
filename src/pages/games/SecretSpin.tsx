@@ -7,11 +7,11 @@ import { Wheel } from '../../components/Wheel';
 import { useApp } from '../../context/AppContext';
 import { useLaunch } from '../../hooks/useLaunch';
 import { useMounted, useSecret } from '../../hooks/useSecret';
-import { animateNumber, easeWheel, wait } from '../../lib/cx';
+import { animateNumber, easeSpinShow, wait } from '../../lib/cx';
 import { SPIN_PRESETS, optionProblem } from '../../lib/games';
 import { alignColors } from '../../lib/options';
 import { resolveIndex } from '../../lib/random';
-import { pullSecret } from '../../lib/secret';
+import { pullSecret, shiftQueue } from '../../lib/secret';
 import { centeredRotation, normalizeDeg, rotationForSegment, segmentIndexAtRotation } from '../../lib/spin';
 
 export function SecretSpin() {
@@ -23,6 +23,7 @@ export function SecretSpin() {
   const [busy, setBusy] = useState(false);
   const [show, setShow] = useState(false);
   const [winner, setWinner] = useState('');
+  const [picked, setPicked] = useState<number | null>(null);
   const [beat, setBeat] = useState('');
   const groupRef = useRef<SVGGElement>(null);
   const pointerRef = useRef<SVGGElement>(null);
@@ -69,8 +70,9 @@ export function SecretSpin() {
     setColors((prev) => alignColors(options.length, prev));
   }, [options.length]);
 
-  function finish(name: string, used: string[]) {
+  function finish(name: string, used: string[], index: number) {
     if (!alive.current) return;
+    setPicked(index);
     setWinner(name);
     setShow(true);
     setBusy(false);
@@ -82,7 +84,7 @@ export function SecretSpin() {
     if (busy || problem) return;
     const used = options.map((option) => option.trim());
     const index = resolveIndex(used.length, pullSecret(setSecret, used.length));
-    const turns = reduceMotion ? 1 : 26 + Math.floor(Math.random() * 5);
+    const turns = reduceMotion ? 1 : 8 + Math.floor(Math.random() * 2);
     const target = rotationForSegment(index, used.length, turns, rotationRef.current);
     const slice = 360 / used.length;
     const settle = Math.min(6, slice * 0.22);
@@ -95,8 +97,8 @@ export function SecretSpin() {
     cancelRef.current = animateNumber({
       from: rotationRef.current,
       to: target,
-      duration: reduceMotion ? 520 : 36000,
-      ease: easeWheel,
+      duration: reduceMotion ? 520 : 12800,
+      ease: easeSpinShow,
       onUpdate: (value) => {
         paint(value);
         const seg = segmentIndexAtRotation(value, used.length);
@@ -112,7 +114,7 @@ export function SecretSpin() {
         void (async () => {
           paint(target);
           if (!reduceMotion) {
-            const wobble = [settle, -settle * 0.65, settle * 0.4, -settle * 0.22, settle * 0.1, 0];
+            const wobble = [settle, -settle * 0.65, 0];
             let from = target;
             for (const amp of wobble) {
               const next = target + amp;
@@ -121,7 +123,7 @@ export function SecretSpin() {
                 cancelRef.current = animateNumber({
                   from,
                   to: next,
-                  duration: 520,
+                  duration: 280,
                   onUpdate: paint,
                   onDone: () => resolve(),
                 });
@@ -133,11 +135,11 @@ export function SecretSpin() {
           paint(target);
           setRest(normalizeDeg(target));
           setBeat('Hold on…');
-          await wait(reduceMotion ? 420 : 3600);
+          await wait(reduceMotion ? 420 : 1400);
           if (!alive.current) return;
           setBeat('');
           const landed = segmentIndexAtRotation(target, used.length);
-          finish(used[landed] ?? used[index], used);
+          finish(used[landed] ?? used[index], used, landed);
         })();
       },
     });
@@ -191,6 +193,13 @@ export function SecretSpin() {
         question={question}
         onClose={() => setShow(false)}
         onAgain={() => setShow(false)}
+        onRemove={() => {
+          if (picked === null) return;
+          const removed = new Set([picked]);
+          setOptions((current) => current.filter((_, index) => !removed.has(index)));
+          setColors((current) => current.filter((_, index) => !removed.has(index)));
+          setSecret((current) => shiftQueue(current, removed));
+        }}
       />
     </GameShell>
   );

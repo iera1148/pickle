@@ -1,4 +1,5 @@
 import { permutation } from './random';
+import { shiftQueue } from './secret';
 
 export function applyRemove(options: string[], index: number, secret: number[]) {
   const next = options.filter((_, i) => i !== index);
@@ -8,6 +9,15 @@ export function applyRemove(options: string[], index: number, secret: number[]) 
     return [item];
   });
   return { options: next, secret: nextSecret };
+}
+
+/** Drop picked rows and keep later secret-queue entries pointed at the same options. */
+export function dropPicked(options: string[], secret: number[], indexes: readonly number[]) {
+  const removed = new Set(indexes.filter((index) => Number.isInteger(index) && index >= 0 && index < options.length));
+  return {
+    options: options.filter((_, index) => !removed.has(index)),
+    secret: shiftQueue(secret, removed),
+  };
 }
 
 export function applyShuffle<T>(items: T[], secret: number[], rng?: () => number) {

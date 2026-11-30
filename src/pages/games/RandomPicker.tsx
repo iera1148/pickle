@@ -37,8 +37,8 @@ export function RandomPicker() {
   const [secret, setSecret] = useSecret(options.length);
   const [excluded, setExcluded] = useState<string[]>(loadExcluded);
   const [excludeOn, setExcludeOn] = useState(true);
-  const [removeWinner, setRemoveWinner] = useState(false);
   const [pickCount, setPickCount] = useState(1);
+  const [picked, setPicked] = useState<number[]>([]);
   const [style, setStyle] = useState<PickerStyle>('card');
   const [busy, setBusy] = useState(false);
   const [stageText, setStageText] = useState('Ready when you are');
@@ -182,6 +182,7 @@ export function RandomPicker() {
     if (!alive.current) return;
     await wait(reduceMotion ? 360 : 2600);
     if (!alive.current) return;
+    setPicked(result.winners.map((item) => item.index));
     setWinner(label);
     setShow(true);
     setBusy(false);
@@ -194,11 +195,6 @@ export function RandomPicker() {
     });
     if (excludeOn) {
       setExcluded((prev) => [...prev, ...result.winners.map((item) => item.value)]);
-    }
-    if (removeWinner) {
-      const removed = new Set(result.winners.map((item) => item.index));
-      setOptions((prev) => prev.filter((_, index) => !removed.has(index)));
-      setSecret((current) => shiftQueue(current, removed));
     }
   }
 
@@ -269,10 +265,6 @@ export function RandomPicker() {
             <input type="checkbox" checked={excludeOn} onChange={(event) => setExcludeOn(event.target.checked)} />
             Exclude previous winners
           </label>
-          <label className="flex items-center gap-2 font-ui text-sm">
-            <input type="checkbox" checked={removeWinner} onChange={(event) => setRemoveWinner(event.target.checked)} />
-            Remove winner
-          </label>
         </div>
         {excluded.length ? (
           <p className="mt-3 font-ui text-sm text-ink-soft">Already picked: {excluded.join(', ')}</p>
@@ -319,6 +311,12 @@ export function RandomPicker() {
         question={launch.question}
         onClose={() => setShow(false)}
         onAgain={() => setShow(false)}
+        plural={picked.length > 1}
+        onRemove={() => {
+          const removed = new Set(picked);
+          setOptions((current) => current.filter((_, index) => !removed.has(index)));
+          setSecret((current) => shiftQueue(current, removed));
+        }}
       />
     </GameShell>
   );

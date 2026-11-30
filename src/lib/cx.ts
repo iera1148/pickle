@@ -37,6 +37,19 @@ export function easeWheel(t: number): number {
   return 0.48 + (1 - (1 - u) ** 5) * 0.52;
 }
 
+/**
+ * Secret Spin's 15-second show: a short wind-up, a fast middle, then slow
+ * clicks. Always 0 at the start and exactly 1 at the end.
+ */
+export function easeSpinShow(t: number): number {
+  if (t <= 0) return 0;
+  if (t >= 1) return 1;
+  if (t < 0.15) return (t / 0.15) * 0.08;
+  if (t < 0.48) return 0.08 + ((t - 0.15) / 0.33) * 0.72;
+  const u = (t - 0.48) / 0.52;
+  return 0.8 + (1 - (1 - u) ** 4) * 0.2;
+}
+
 export function animateNumber(options: {
   from: number;
   to: number;

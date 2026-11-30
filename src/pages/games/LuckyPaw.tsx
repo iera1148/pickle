@@ -12,7 +12,7 @@ import { cx, wait } from '../../lib/cx';
 import { optionProblem } from '../../lib/games';
 import { pawPath } from '../../lib/paw';
 import { resolveIndex } from '../../lib/random';
-import { pullSecret } from '../../lib/secret';
+import { pullSecret, shiftQueue } from '../../lib/secret';
 
 const STARTERS = ['Window seat', 'Aisle', 'Share a snack', 'Pick the playlist'];
 
@@ -25,6 +25,7 @@ export function LuckyPaw() {
   const [busy, setBusy] = useState(false);
   const [show, setShow] = useState(false);
   const [winner, setWinner] = useState('');
+  const [picked, setPicked] = useState<number | null>(null);
   const alive = useMounted();
   const problem = optionProblem(options, 2, 8);
 
@@ -61,7 +62,9 @@ export function LuckyPaw() {
     if (!alive.current) return;
     await wait(reduceMotion ? 280 : 2400);
     if (!alive.current) return;
-    const name = used[path[path.length - 1]] ?? used[index];
+    const landed = path[path.length - 1];
+    const name = used[landed] ?? used[index];
+    setPicked(landed);
     setWinner(name);
     setShow(true);
     setBusy(false);
@@ -115,7 +118,21 @@ export function LuckyPaw() {
       <fieldset disabled={busy} className={busy ? 'opacity-70' : undefined}>
         <OptionEditor options={options} onChange={setOptions} secretIndex={secret} onSecretIndex={setSecret} max={8} />
       </fieldset>
-      <ResultModal open={show} kicker="A little paw tap" winner={winner} question={question} onClose={() => setShow(false)} onAgain={() => { setShow(false); setTapping(false); }} />
+      <ResultModal
+        open={show}
+        kicker="A little paw tap"
+        winner={winner}
+        question={question}
+        onClose={() => setShow(false)}
+        onAgain={() => { setShow(false); setTapping(false); }}
+        onRemove={() => {
+          if (picked === null) return;
+          const removed = new Set([picked]);
+          setOptions((current) => current.filter((_, index) => !removed.has(index)));
+          setSecret((current) => shiftQueue(current, removed));
+          setHighlight(0);
+        }}
+      />
     </GameShell>
   );
 }

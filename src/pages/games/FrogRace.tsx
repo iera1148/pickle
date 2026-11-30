@@ -10,7 +10,7 @@ import { useMounted, useSecret } from '../../hooks/useSecret';
 import { animateNumber, easeWheel, wait } from '../../lib/cx';
 import { FROG_COLORS, optionProblem } from '../../lib/games';
 import { randomIndex, resolveIndex } from '../../lib/random';
-import { pullSecret } from '../../lib/secret';
+import { pullSecret, shiftQueue } from '../../lib/secret';
 import { leaderAt, planRace } from '../../lib/race';
 
 const STARTERS = ['Ribbit', 'Hop', 'Splash', 'Pebble'];
@@ -22,6 +22,7 @@ export function FrogRace() {
   const [phase, setPhase] = useState<'ready' | 'countdown' | 'racing' | 'photo' | 'done'>('ready');
   const [countLabel, setCountLabel] = useState<string | null>(null);
   const [winnerIndex, setWinnerIndex] = useState<number | null>(null);
+  const [winner, setWinner] = useState('');
   const [show, setShow] = useState(false);
   const [puff, setPuff] = useState<number | null>(null);
   const frogRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -92,6 +93,7 @@ export function FrogRace() {
     if (!alive.current) return;
     const leader = leaderAt(plan, used.length, 1);
     const name = used[leader];
+    setWinner(name);
     setWinnerIndex(leader);
     setPhase('done');
     setShow(true);
@@ -174,10 +176,18 @@ export function FrogRace() {
       <ResultModal
         open={show}
         kicker="THE WINNER IS... 🏆"
-        winner={winnerIndex !== null ? options[winnerIndex] : ''}
+        winner={winner}
         question={question}
         onClose={() => setShow(false)}
         onAgain={again}
+        onRemove={() => {
+          if (winnerIndex === null) return;
+          const removed = new Set([winnerIndex]);
+          setOptions((current) => current.filter((_, index) => !removed.has(index)));
+          setSecret((current) => shiftQueue(current, removed));
+          setWinnerIndex(null);
+          setPhase('ready');
+        }}
       />
     </GameShell>
   );

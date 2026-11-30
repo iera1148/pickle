@@ -9,7 +9,7 @@ import { useMounted, useSecret } from '../../hooks/useSecret';
 import { animateNumber, easeWheel, wait } from '../../lib/cx';
 import { DEFAULT_CHALLENGES, optionProblem } from '../../lib/games';
 import { resolveIndex } from '../../lib/random';
-import { pullSecret } from '../../lib/secret';
+import { pullSecret, shiftQueue } from '../../lib/secret';
 import { indexAtReelTranslate, reelTranslateForIndex } from '../../lib/reel';
 
 const ITEM_H = 112;
@@ -21,6 +21,7 @@ export function ChallengeRoulette() {
   const [busy, setBusy] = useState(false);
   const [show, setShow] = useState(false);
   const [winner, setWinner] = useState('');
+  const [picked, setPicked] = useState<number | null>(null);
   const [beat, setBeat] = useState('');
   const stripRef = useRef<HTMLDivElement>(null);
   const offsetRef = useRef(0);
@@ -77,6 +78,7 @@ export function ChallengeRoulette() {
           setBeat('');
           const landed = indexAtReelTranslate(target, count);
           const name = used[landed] ?? used[index];
+          setPicked(landed);
           setWinner(name);
           setShow(true);
           setBusy(false);
@@ -139,7 +141,20 @@ export function ChallengeRoulette() {
           presets={[{ name: 'Classic challenges', items: DEFAULT_CHALLENGES }]}
         />
       </fieldset>
-      <ResultModal open={show} kicker="Your challenge" winner={winner} question={question} onClose={() => setShow(false)} onAgain={() => setShow(false)} />
+      <ResultModal
+        open={show}
+        kicker="Your challenge"
+        winner={winner}
+        question={question}
+        onClose={() => setShow(false)}
+        onAgain={() => setShow(false)}
+        onRemove={() => {
+          if (picked === null) return;
+          const removed = new Set([picked]);
+          setOptions((current) => current.filter((_, index) => !removed.has(index)));
+          setSecret((current) => shiftQueue(current, removed));
+        }}
+      />
     </GameShell>
   );
 }

@@ -1,4 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
+import { useEffect, useState } from 'react';
 import { Confetti } from './Confetti';
 import { Mascot } from './Mascot';
 import { useApp } from '../context/AppContext';
@@ -10,6 +11,8 @@ export function ResultModal({
   question,
   onAgain,
   onClose,
+  onRemove,
+  plural = false,
 }: {
   open: boolean;
   kicker: string;
@@ -17,8 +20,14 @@ export function ResultModal({
   question?: string;
   onAgain: () => void;
   onClose: () => void;
+  onRemove?: () => void;
+  plural?: boolean;
 }) {
   const { reduceMotion, play } = useApp();
+  const [choice, setChoice] = useState<'remove' | 'keep' | null>(null);
+  useEffect(() => {
+    if (open) setChoice(null);
+  }, [open]);
   return (
     <AnimatePresence>
       {open ? (
@@ -51,6 +60,44 @@ export function ResultModal({
               {winner}
             </h2>
             {question ? <p className="mt-2 font-body text-ink-soft">{question}</p> : null}
+            {onRemove ? (
+              <div className="mt-5 rounded-3xl bg-chip px-4 py-4">
+                {choice === null ? (
+                  <>
+                    <p className="font-display text-lg">{plural ? 'Keep these on the list?' : 'Keep this on the list?'}</p>
+                    <div className="mt-3 flex flex-wrap justify-center gap-3">
+                      <button
+                        type="button"
+                        data-testid="result-remove"
+                        className="rounded-full bg-blush px-5 py-3 font-display text-white shadow-pop"
+                        onClick={() => {
+                          play('click');
+                          setChoice('remove');
+                          onRemove();
+                        }}
+                      >
+                        Remove from the list
+                      </button>
+                      <button
+                        type="button"
+                        data-testid="result-keep"
+                        className="rounded-full bg-white px-5 py-3 font-display text-ink shadow-pop"
+                        onClick={() => {
+                          play('click');
+                          setChoice('keep');
+                        }}
+                      >
+                        {plural ? 'Leave them on the list' : 'Leave it on the list'}
+                      </button>
+                    </div>
+                  </>
+                ) : (
+                  <p className="font-display text-lg" data-testid="result-choice">
+                    {choice === 'remove' ? 'Removed from the list.' : 'Left on the list.'}
+                  </p>
+                )}
+              </div>
+            ) : null}
             <div className="mt-6 flex flex-wrap justify-center gap-3">
               <button
                 type="button"
