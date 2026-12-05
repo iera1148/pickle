@@ -10,7 +10,7 @@ import { dedupeOptions, parseList, pickWinners } from '../src/lib/picker';
 import { mulberry32, randomIndex, resolveIndex } from '../src/lib/random';
 import { leaderAt, planRace } from '../src/lib/race';
 import { indexAtReelTranslate, reelTranslateForIndex } from '../src/lib/reel';
-import { easeSpinShow, easeSuspense, easeWheel } from '../src/lib/cx';
+import { easeSpinDrama, easeSpinShow, easeSuspense, easeSuspense55, easeWheel } from '../src/lib/cx';
 import { centeredRotation, rotationForSegment, segmentIndexAtRotation } from '../src/lib/spin';
 import { createMemoryStorage, loadHistory, loadLists, loadSettings, saveHistory, saveLists, saveSettings, STORAGE_KEYS } from '../src/lib/storage';
 import type { HistoryEntry } from '../src/types';
@@ -159,6 +159,36 @@ describe('suspense easing', () => {
       const value = easeSpinShow(step / 40);
       expect(value).toBeGreaterThanOrEqual(previous);
       expect(value).toBeLessThanOrEqual(1);
+      previous = value;
+    }
+  });
+
+
+  it('55-second drama arc: monotonic, continuous, exact endpoints, five phases', () => {
+    expect(easeSuspense55(0)).toBe(0);
+    expect(easeSuspense55(1)).toBe(1);
+    let previous = -1;
+    for (let step = 0; step <= 550; step++) {
+      const value = easeSuspense55(step / 550);
+      expect(value).toBeGreaterThanOrEqual(previous);
+      expect(value).toBeLessThanOrEqual(1);
+      previous = value;
+    }
+    // Phase boundary progress: ~6% after anticipation, ~65% after the main run,
+    // ~95% after slowdown, and a near-stop before the final glide.
+    expect(easeSuspense55(5 / 55)).toBeCloseTo(0.06, 2);
+    expect(easeSuspense55(30 / 55)).toBeCloseTo(0.6515, 2);
+    expect(easeSuspense55(45 / 55)).toBeCloseTo(0.9455, 2);
+    expect(easeSuspense55(52 / 55)).toBeCloseTo(0.9908, 2);
+  });
+
+  it('25-second spin drama stays continuous and monotonic', () => {
+    expect(easeSpinDrama(0)).toBe(0);
+    expect(easeSpinDrama(1)).toBe(1);
+    let previous = -1;
+    for (let step = 0; step <= 500; step++) {
+      const value = easeSpinDrama(step / 500);
+      expect(value).toBeGreaterThanOrEqual(previous);
       previous = value;
     }
   });

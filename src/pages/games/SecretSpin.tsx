@@ -96,7 +96,7 @@ export function SecretSpin() {
     cancelRef.current = animateNumber({
       from: rotationRef.current,
       to: target,
-      duration: reduceMotion ? 520 : 25000,
+      duration: reduceMotion ? 520 : 55000,
       ease: easeSpinDrama,
       onUpdate: (value) => {
         paint(value);
@@ -113,7 +113,7 @@ export function SecretSpin() {
         void (async () => {
           paint(target);
           if (!reduceMotion) {
-            const wobble = [gap, -gap * 0.55, gap * 0.18, 0];
+            const wobble = [gap * 0.6, -gap * 0.4, gap * 0.22, -gap * 0.1, gap * 0.05, 0];
             let from = target;
             for (const amp of wobble) {
               const next = target + amp;
@@ -122,7 +122,7 @@ export function SecretSpin() {
                 cancelRef.current = animateNumber({
                   from,
                   to: next,
-                  duration: 620,
+                  duration: 700,
                   onUpdate: paint,
                   onDone: () => resolve(),
                 });
@@ -134,7 +134,7 @@ export function SecretSpin() {
           paint(target);
           setRest(normalizeDeg(target));
           setBeat('Hold on…');
-          await wait(reduceMotion ? 420 : 1400);
+          await wait(reduceMotion ? 420 : 1600);
           if (!alive.current) return;
           setBeat('');
           const landed = segmentIndexAtRotation(target, used.length);
@@ -146,7 +146,7 @@ export function SecretSpin() {
 
   return (
     <GameShell emoji="🎡" title="Secret Spin" question={question} onQuestion={setQuestion}>
-      <section className="stage-board relative mt-4 rounded-[28px] border-4 border-white bg-white/80 px-1 pb-4 pt-14 shadow-soft">
+      <section className="stage-board relative mt-4 rounded-[28px] border-4 border-white bg-white/80 px-2 pb-5 pt-14 shadow-soft">
         <SecretHost options={options} queue={secret} onChange={setSecret} />
         <div className="relative">
           <Wheel ref={groupRef} pointerRef={pointerRef} options={options} colors={colors} rotation={rest} />

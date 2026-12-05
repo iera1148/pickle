@@ -15,7 +15,7 @@ import { indexAtReelTranslate, reelTranslateForIndex } from '../../lib/reel';
 import { STORAGE_KEYS } from '../../lib/storage';
 
 const STARTERS = ['Aisha', 'Ben', 'Chloe', 'Diego', 'Elena', 'Farid'];
-const ITEM_H = 108;
+const ITEM_H = 140;
 type PickerStyle = 'popup' | 'card' | 'slot' | 'letters';
 
 function loadExcluded(): string[] {
@@ -82,7 +82,7 @@ export function RandomPicker() {
   async function decelerate(finalLabel: string, names: string[]) {
     const decoys = names.map((name) => name.trim()).filter((name) => name && name !== finalLabel);
     const source = decoys.length ? decoys : names;
-    const steps = reduceMotion ? 4 : 24;
+    const steps = reduceMotion ? 4 : 34;
     setSlam(false);
     for (let i = 0; i < steps; i++) {
       if (!alive.current) return;
@@ -91,13 +91,13 @@ export function RandomPicker() {
       setSlam(last);
       if (last) play('thud');
       else if (!reduceMotion) play('tick');
-      await wait(reduceMotion ? 50 : 160 + i * i * 14);
+      await wait(reduceMotion ? 50 : 900 + i * i * 28);
     }
   }
 
   async function scramble(name: string) {
     const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-    const steps = reduceMotion ? 3 : 26;
+    const steps = reduceMotion ? 3 : 40;
     setSlam(false);
     for (let step = 0; step <= steps; step++) {
       if (!alive.current) return;
@@ -112,7 +112,7 @@ export function RandomPicker() {
         .join('');
       setStageText(frame);
       setSlam(step === steps);
-      await wait(reduceMotion ? 24 : 90 + step * step * 10);
+      await wait(reduceMotion ? 24 : 600 + step * step * 18);
     }
     play('thud');
   }
@@ -145,7 +145,7 @@ export function RandomPicker() {
       const count = pool.length;
       const parked = count ? ((offsetRef.current % count) + count) % count : 0;
       paint(parked);
-      const target = reelTranslateForIndex(reelIndex, count, reduceMotion ? 1 : 16);
+      const target = reelTranslateForIndex(reelIndex, count, reduceMotion ? 1 : 30);
       setStageText('Spinning the names…');
       await new Promise<void>((resolve) => {
         let last = -1;
@@ -153,7 +153,7 @@ export function RandomPicker() {
         cancelRef.current = animateNumber({
           from: parked,
           to: target,
-          duration: reduceMotion ? 420 : 30000,
+          duration: reduceMotion ? 420 : 50000,
           ease: easeWheel,
           onUpdate: (value) => {
             paint(value);
@@ -172,7 +172,7 @@ export function RandomPicker() {
       if (!alive.current) return;
       const landed = pool[indexAtReelTranslate(target, count)];
       const rest = result.winners.filter((item) => item.index !== landed?.index).map((item) => item.value);
-      await wait(reduceMotion ? 280 : 2600);
+      await wait(reduceMotion ? 280 : 3600);
       if (!alive.current) return;
       setStageText([landed?.value, ...rest].filter(Boolean).join(' · '));
       setSlam(true);
@@ -180,7 +180,7 @@ export function RandomPicker() {
     }
 
     if (!alive.current) return;
-    await wait(reduceMotion ? 360 : 2600);
+    await wait(reduceMotion ? 360 : 3600);
     if (!alive.current) return;
     setPicked(result.winners.map((item) => item.index));
     setWinner(label);
@@ -226,11 +226,11 @@ export function RandomPicker() {
           ))}
         </div>
         {style === 'slot' ? (
-          <div className="relative mx-auto mt-4 h-[324px] overflow-hidden rounded-3xl bg-chip">
-            <div className="pointer-events-none absolute inset-x-3 top-[108px] z-10 h-[108px] rounded-2xl border-4 border-accent" />
+          <div className="relative mx-auto mt-4 h-[420px] overflow-hidden rounded-3xl bg-chip">
+            <div className="pointer-events-none absolute inset-x-3 top-[140px] z-10 h-[140px] rounded-2xl border-4 border-accent" />
             <div ref={stripRef}>
               {(copies.length ? copies : ['Add names']).map((name, index) => (
-                <div key={`${name}-${index}`} className="grid h-[108px] place-items-center font-display text-4xl">
+                <div key={`${name}-${index}`} className="grid h-[140px] place-items-center px-6 text-center font-display text-4xl">
                   {name}
                 </div>
               ))}
@@ -242,7 +242,7 @@ export function RandomPicker() {
             {slam ? stageText : ' '}
           </p>
         ) : (
-          <div className="mt-4 grid min-h-[38dvh] place-items-center rounded-3xl bg-butter px-4 py-8 text-center">
+          <div className="mt-4 grid min-h-[48dvh] place-items-center rounded-3xl bg-butter px-6 py-10 text-center">
             <p data-testid="picker-stage" className={cx('font-display text-4xl leading-tight sm:text-6xl', slam && 'slam-in')}>
               {stageText}
             </p>

@@ -68,19 +68,19 @@ export function FlipIt() {
     setBeat('');
     setBusy(true);
     play('whoosh');
-    await glide(rotationRef.current, target, reduceMotion ? 460 : 26000, true);
+    await glide(rotationRef.current, target, reduceMotion ? 460 : 50000, true);
     if (!alive.current) return;
-    const wobble = reduceMotion ? [5, 0] : [16, -11, 7, -3, 5, -2, 0];
+    const wobble = reduceMotion ? [5, 0] : [26, -18, 13, -9, 7, -4, 5, -2, 0];
     let from = target;
     for (const amp of wobble) {
       const next = target + amp;
-      await glide(from, next, reduceMotion ? 70 : 620);
+      await glide(from, next, reduceMotion ? 70 : 520);
       from = next;
       if (!alive.current) return;
     }
     paint(target);
     setBeat('Almost…');
-    await wait(reduceMotion ? 380 : 3400);
+    await wait(reduceMotion ? 380 : 3600);
     if (!alive.current) return;
     setBeat('');
     const landed = faceAtRotation(target);

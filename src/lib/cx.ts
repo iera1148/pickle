@@ -51,6 +51,44 @@ export function easeSpinShow(t: number): number {
 }
 
 /**
+ * Shared 55-second suspense arc used by every game. Phase boundaries in time:
+ * 9% (5s) anticipation, 45% (25s) main run, 27% (15s) slowdown,
+ * 13% (7s) maximum-suspense near-stops, 5% (3s) final reveal.
+ * Monotonic, continuous at every boundary, always 0 at start and exactly 1 at end.
+ */
+export function easeSuspense55(t: number): number {
+  if (t <= 0) return 0;
+  if (t >= 1) return 1;
+  if (t < 0.09) {
+    // Phase 1 — anticipation: gentle build that smoothly accelerates.
+    const u = t / 0.09;
+    return 0.06 * u * u;
+  }
+  if (t < 0.545) {
+    // Phase 2 — main run: steady, exciting pace.
+    return 0.06 + (t - 0.09) * 1.3;
+  }
+  if (t < 0.818) {
+    // Phase 3 — suspenseful slowdown, speed easing from 1.3 to 1.15.
+    const u = (t - 0.545) / 0.273;
+    return 0.6515 + 0.24 * (1.3 * u + ((1.15 - 1.3) * u * u) / 2);
+  }
+  if (t < 0.945) {
+    // Phase 4 — maximum suspense: decelerate almost to a stop by u=0.55,
+    // then a slow dramatic creep. Never reverses.
+    const u = (t - 0.818) / 0.127;
+    if (u <= 0.55) {
+      const v = u / 0.55;
+      return 0.9455 + 0.0372 * (2 * v - v * v);
+    }
+    return 0.9827 + 0.0081 * ((u - 0.55) / 0.45);
+  }
+  // Phase 5 — final reveal: glide onto the result.
+  const u = (t - 0.945) / 0.055;
+  return 0.9908 + 0.0092 * (u * u * (3 - 2 * u));
+}
+
+/**
  * Secret Spin's 25-second show. Phase boundaries in time: 12% (3s) wind-up,
  * 48% (12s) full speed, 24% (6s) slowdown, 16% (4s) final crawl.
  * Speed is continuous at every boundary, ends in a near-stop micro-creep, and

@@ -33,7 +33,7 @@ export function DoodleDarts() {
   const dartRef = useRef<HTMLDivElement>(null);
   const cancelRef = useRef<(() => void) | null>(null);
   const alive = useMounted();
-  const problem = optionProblem(options, 2, 12);
+  const problem = optionProblem(options, 2, 35);
   const count = options.length;
   const slice = count > 0 ? 360 / count : 360;
 
@@ -72,23 +72,23 @@ export function DoodleDarts() {
     setBusy(true);
     play('whoosh');
     const hang = 124;
-    await glide(168, hang, reduceMotion ? 280 : 8000, index, true);
+    await glide(168, hang, reduceMotion ? 280 : 22000, index, true);
     if (!alive.current) return;
     setBeat('Hanging…');
     if (!reduceMotion) {
-      const wobbles = [142, 108, 136, 104, 132, 110, 128, 116];
+      const wobbles = [146, 104, 140, 100, 137, 106, 134, 108, 131, 111, 129, 114, 127, 117];
       let from = hang;
       for (const radius of wobbles) {
-        await glide(from, radius, 780, index);
+        await glide(from, radius, 1560, index);
         from = radius;
         if (!alive.current) return;
       }
     }
-    await glide(reduceMotion ? hang : 116, 82, reduceMotion ? 180 : 3200, index, true);
+    await glide(reduceMotion ? hang : 116, 82, reduceMotion ? 180 : 5200, index, true);
     if (!alive.current) return;
     paint(index, 82);
     play('thud');
-    await wait(reduceMotion ? 360 : 3000);
+    await wait(reduceMotion ? 360 : 4000);
     if (!alive.current) return;
     setBeat('');
     const angle = dartAngleForSegment(index, used.length);
@@ -123,7 +123,7 @@ export function DoodleDarts() {
                   const p1 = polar(end, 132);
                   const large = slice > 180 ? 1 : 0;
                   const mid = (index + 0.5) * slice;
-                  const labelAt = polar(mid, 96);
+                  const labelAt = polar(mid, 100);
                   const path = `M 160 160 L ${p0.x} ${p0.y} A 132 132 0 ${large} 1 ${p1.x} ${p1.y} Z`;
                   return (
                     <g key={`${option}-${index}`}>
@@ -140,7 +140,7 @@ export function DoodleDarts() {
                         dominantBaseline="middle"
                         fontFamily="Nunito, sans-serif"
                         fontWeight={800}
-                        fontSize={count > 8 ? 10 : 13}
+                        fontSize={count > 8 ? 9.5 : 13}
                         fill="#3d2c4a"
                         transform={`rotate(${mid} ${labelAt.x} ${labelAt.y})`}
                       >
@@ -176,12 +176,12 @@ export function DoodleDarts() {
         {beat ? <p className="mt-2 font-display text-2xl text-ink-soft">{beat}</p> : null}
         <PlayNote
           message={problem}
-          onTrim={options.length > 12 ? () => setOptions(options.slice(0, 12)) : undefined}
-          trimLabel="Keep the first 12"
+          onTrim={options.length > 35 ? () => setOptions(options.slice(0, 35)) : undefined}
+          trimLabel="Keep the first 35"
         />
       </section>
       <fieldset disabled={busy} className={busy ? 'opacity-70' : undefined}>
-        <OptionEditor options={options} onChange={setOptions} secretIndex={secret} onSecretIndex={setSecret} max={12} />
+        <OptionEditor options={options} onChange={setOptions} secretIndex={secret} onSecretIndex={setSecret} max={35} />
       </fieldset>
       <ResultModal
         open={show}

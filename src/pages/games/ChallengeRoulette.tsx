@@ -6,13 +6,13 @@ import { SecretHost } from '../../components/SecretHost';
 import { useApp } from '../../context/AppContext';
 import { useLaunch } from '../../hooks/useLaunch';
 import { useMounted, useSecret } from '../../hooks/useSecret';
-import { animateNumber, easeWheel, wait } from '../../lib/cx';
+import { animateNumber, easeSuspense55, wait } from '../../lib/cx';
 import { DEFAULT_CHALLENGES, optionProblem } from '../../lib/games';
 import { resolveIndex } from '../../lib/random';
 import { pullSecret, shiftQueue } from '../../lib/secret';
 import { indexAtReelTranslate, reelTranslateForIndex } from '../../lib/reel';
 
-const ITEM_H = 112;
+const ITEM_H = 150;
 
 export function ChallengeRoulette() {
   const { question, setQuestion, options, setOptions } = useLaunch(DEFAULT_CHALLENGES);
@@ -49,7 +49,7 @@ export function ChallengeRoulette() {
     const count = used.length;
     const parked = ((offsetRef.current % count) + count) % count;
     paint(parked);
-    const target = reelTranslateForIndex(index, count, reduceMotion ? 1 : 18);
+    const target = reelTranslateForIndex(index, count, reduceMotion ? 1 : 30);
     setShow(false);
     setBeat('');
     setBusy(true);
@@ -59,8 +59,8 @@ export function ChallengeRoulette() {
     cancelRef.current = animateNumber({
       from: parked,
       to: target,
-      duration: reduceMotion ? 480 : 32000,
-      ease: easeWheel,
+      duration: reduceMotion ? 480 : 51000,
+      ease: easeSuspense55,
       onUpdate: (value) => {
         paint(value);
         const current = indexAtReelTranslate(value, count);
@@ -73,7 +73,7 @@ export function ChallengeRoulette() {
         void (async () => {
           paint(target);
           setBeat('Wait for it…');
-          await wait(reduceMotion ? 400 : 3800);
+          await wait(reduceMotion ? 400 : 4000);
           if (!alive.current) return;
           setBeat('');
           const landed = indexAtReelTranslate(target, count);
@@ -93,14 +93,14 @@ export function ChallengeRoulette() {
     <GameShell emoji="🎲" title="Challenge Roulette" question={question} onQuestion={setQuestion}>
       <section className="stage-wide relative mt-4 rounded-[28px] border-4 border-white bg-white/80 p-4 pt-14 shadow-soft">
         <SecretHost options={options} queue={secret} onChange={setSecret} />
-        <div className="relative mx-auto h-[336px] overflow-hidden rounded-[28px] bg-[#fff1f5]">
-          <div className="pointer-events-none absolute inset-x-3 top-[112px] z-10 h-[112px] rounded-2xl border-4 border-accent bg-white/20" />
+        <div className="relative mx-auto h-[450px] overflow-hidden rounded-[28px] bg-[#fff1f5]">
+          <div className="pointer-events-none absolute inset-x-3 top-[150px] z-10 h-[150px] rounded-2xl border-4 border-accent bg-white/20" />
           <div ref={stripRef}>
             {copies.map((challenge, index) => (
               <div
                 key={`${challenge}-${index}`}
-                className="grid h-[112px] place-items-center px-6 text-center font-display text-2xl sm:text-3xl"
-                style={challenge.length > 60 ? { fontSize: '1.15rem' } : challenge.length > 30 ? { fontSize: '1.45rem' } : undefined}
+                className="grid h-[150px] place-items-center px-8 text-center font-display text-3xl sm:text-5xl"
+                style={challenge.length > 90 ? { fontSize: '1.5rem' } : challenge.length > 50 ? { fontSize: '2rem' } : challenge.length > 26 ? { fontSize: '2.6rem' } : undefined}
               >
                 {challenge}
               </div>

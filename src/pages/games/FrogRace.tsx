@@ -28,14 +28,14 @@ export function FrogRace() {
   const frogRefs = useRef<(HTMLDivElement | null)[]>([]);
   const cancelRef = useRef<(() => void) | null>(null);
   const alive = useMounted();
-  const problem = optionProblem(options, 2, 10);
+  const problem = optionProblem(options, 2, 35);
   const busy = phase === 'countdown' || phase === 'racing' || phase === 'photo';
 
   useEffect(() => () => cancelRef.current?.(), []);
 
   function place(index: number, percent: number) {
     const el = frogRefs.current[index];
-    if (el) el.style.left = `${percent * 0.7}%`;
+    if (el) el.style.left = `${percent * 0.78}%`;
   }
 
   function resetFrogs() {
@@ -55,7 +55,7 @@ export function FrogRace() {
       if (!alive.current) return;
       setCountLabel(label);
       play('beep');
-      await wait(reduceMotion ? 80 : 1600);
+      await wait(reduceMotion ? 80 : 1200);
     }
     if (!alive.current) return;
     setCountLabel('GO!');
@@ -64,7 +64,7 @@ export function FrogRace() {
     if (!alive.current) return;
     setCountLabel(null);
     setPhase('racing');
-    const duration = reduceMotion ? 700 : 34000;
+    const duration = reduceMotion ? 700 : 50000;
     const earlyPuff = randomIndex(used.length);
     setPuff(earlyPuff);
     window.setTimeout(() => setPuff(null), reduceMotion ? 80 : 3200);
@@ -124,9 +124,9 @@ export function FrogRace() {
         ) : null}
         <div className="space-y-2">
           {options.map((name, index) => (
-            <div key={`${name}-${index}`} className="grid grid-cols-[6.5rem_1fr] items-center gap-3 sm:grid-cols-[9rem_1fr]">
-              <p className="truncate font-ui text-base sm:text-lg">{name}</p>
-              <div className="relative h-20 overflow-hidden rounded-full border-2 border-white bg-[#b7f0c8] sm:h-28">
+            <div key={`${name}-${index}`} className="grid grid-cols-[8.5rem_1fr] items-center gap-3 sm:grid-cols-[13rem_1fr]">
+              <p className="font-ui text-base leading-tight sm:text-xl">{name}</p>
+              <div className="relative h-24 overflow-hidden rounded-full border-2 border-white bg-[#b7f0c8] sm:h-36">
                 <span className="absolute bottom-1 left-[18%] h-3 w-6 rounded-full bg-[#8d6e63]/80" aria-hidden="true" />
                 <span className="absolute right-[22%] top-1 h-4 w-4 rounded-full bg-[#4ade80]" aria-hidden="true" />
                 <span className="absolute bottom-0 right-[16%] top-0 w-1.5 rounded-full bg-white" aria-hidden="true" />
@@ -166,12 +166,12 @@ export function FrogRace() {
         </div>
         <PlayNote
           message={problem}
-          onTrim={options.length > 10 ? () => setOptions(options.slice(0, 10)) : undefined}
-          trimLabel="Keep the first 10"
+          onTrim={options.length > 35 ? () => setOptions(options.slice(0, 35)) : undefined}
+          trimLabel="Keep the first 35"
         />
       </section>
       <fieldset disabled={busy} className={busy ? 'opacity-70' : undefined}>
-        <OptionEditor options={options} onChange={setOptions} secretIndex={secret} onSecretIndex={setSecret} max={10} presets={[{ name: 'Who Goes First?', items: ['Person A', 'Person B', 'Person C'] }, { name: 'Class Q&A', items: ['Student 1', 'Student 2', 'Student 3', 'Student 4'] }]} />
+        <OptionEditor options={options} onChange={setOptions} secretIndex={secret} onSecretIndex={setSecret} max={35} presets={[{ name: 'Who Goes First?', items: ['Person A', 'Person B', 'Person C'] }, { name: 'Class Q&A', items: ['Student 1', 'Student 2', 'Student 3', 'Student 4'] }]} />
       </fieldset>
       <ResultModal
         open={show}

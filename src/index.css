@@ -189,20 +189,20 @@ select {
 }
 
 .stage-wide {
-  width: min(96vw, 1200px);
-  margin-left: calc(50% - min(48vw, 600px));
+  width: min(98vw, 1400px);
+  margin-left: calc(50% - min(49vw, 700px));
 }
 
 .stage-board {
-  width: min(98vw, 92dvh, 980px);
-  margin-left: calc(50% - min(49vw, 46dvh, 490px));
+  width: min(100vw, 96dvh, 1180px);
+  margin-left: calc(50% - min(50vw, 48dvh, 590px));
 }
 
 .coin-scene {
-  width: min(90vw, 74dvh, 720px);
-  height: min(90vw, 74dvh, 720px);
+  width: min(94vw, 88dvh, 940px);
+  height: min(94vw, 88dvh, 940px);
   margin: 0 auto;
-  perspective: 900px;
+  perspective: 1200px;
 }
 
 .coin {
@@ -225,8 +225,9 @@ select {
   padding: 1.25rem;
   text-align: center;
   font-family: Fredoka, Nunito, sans-serif;
-  font-size: clamp(1.2rem, 4vw, 1.8rem);
-  line-height: 1.1;
+  font-size: clamp(1.2rem, 3.4vw, 2.4rem);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
 }
 
 .coin-face.back {

@@ -15,7 +15,7 @@ function smoothstep(u: number): number {
  * Non-winners never reach 100. Visual bob is applied by the component, not here.
  */
 export function planRace(count: number, winnerIndex: number, rng: () => number = Math.random): RacePlan {
-  if (count < 2 || count > 10) throw new Error('Frog race needs 2–10 entrants');
+  if (count < 2 || count > 35) throw new Error('Frog race needs 2–35 entrants');
   if (!Number.isInteger(winnerIndex) || winnerIndex < 0 || winnerIndex >= count) {
     throw new Error('Winner index out of range');
   }

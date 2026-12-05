@@ -32,7 +32,7 @@ export const GAMES: GameMeta[] = [
     color: '#6EE7B7',
     ink: '#143228',
     min: 2,
-    max: 10,
+    max: 35,
   },
   {
     id: 'boxes',
@@ -43,7 +43,7 @@ export const GAMES: GameMeta[] = [
     color: '#C4B5FD',
     ink: '#2E1B4A',
     min: 2,
-    max: 8,
+    max: 35,
   },
   {
     id: 'paw',
@@ -54,7 +54,7 @@ export const GAMES: GameMeta[] = [
     color: '#FDBA74',
     ink: '#4A2040',
     min: 2,
-    max: 8,
+    max: 35,
   },
   {
     id: 'darts',
@@ -65,7 +65,7 @@ export const GAMES: GameMeta[] = [
     color: '#7DD3FC',
     ink: '#143044',
     min: 2,
-    max: 12,
+    max: 35,
   },
   {
     id: 'picker',

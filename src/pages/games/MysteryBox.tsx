@@ -30,7 +30,7 @@ export function MysteryBox() {
   const [winner, setWinner] = useState('');
   const [picked, setPicked] = useState<number | null>(null);
   const alive = useMounted();
-  const problem = optionProblem(options, 2, 8);
+  const problem = optionProblem(options, 2, 35);
   const busy = shaking !== null || tease !== null;
 
   function reseal(nextSecret = secret, nextPin = boxPin, count = options.length) {
@@ -58,10 +58,10 @@ export function MysteryBox() {
     setShaking(index);
     setTease('rattle');
     play('whoosh');
-    const rattles = reduceMotion ? 1 : 12;
+    const rattles = reduceMotion ? 1 : 15;
     for (let i = 0; i < rattles; i++) {
       play('creak');
-      await wait(reduceMotion ? 180 : 1100);
+      await wait(reduceMotion ? 180 : 1600);
       if (!alive.current) return;
     }
     setShaking(null);
@@ -70,21 +70,28 @@ export function MysteryBox() {
       await wait(320);
     } else {
       setLid(index);
-      await wait(2400);
+      await wait(3200);
       if (!alive.current) return;
       setLid(null);
       play('creak');
-      await wait(1600);
+      await wait(2600);
       if (!alive.current) return;
       setLid(index);
-      await wait(2200);
+      await wait(3400);
       if (!alive.current) return;
       setLid(null);
       play('creak');
-      await wait(1400);
+      await wait(2800);
       if (!alive.current) return;
       setLid(index);
-      await wait(1800);
+      await wait(3800);
+      if (!alive.current) return;
+      setLid(null);
+      play('creak');
+      await wait(3000);
+      if (!alive.current) return;
+      setLid(index);
+      await wait(4200);
       if (!alive.current) return;
       setLid(null);
     }
@@ -92,7 +99,7 @@ export function MysteryBox() {
     setTease(null);
     setOpened(index);
     play('thud');
-    await wait(reduceMotion ? 380 : 2600);
+    await wait(reduceMotion ? 380 : 4200);
     if (!alive.current) return;
     setSecret((current) => {
       const taken = consumeSecret(current, options.length);
@@ -138,7 +145,7 @@ export function MysteryBox() {
             </label>
           ) : null}
         </SecretHost>
-        <div className="mt-2 grid min-h-[42dvh] grid-cols-2 content-center gap-4 sm:grid-cols-4 sm:gap-6">
+        <div className="mt-2 grid min-h-[52dvh] grid-cols-2 content-center gap-5 sm:grid-cols-4 sm:gap-8">
           {options.map((_, index) => {
             const isOpen = opened === index;
             return (
@@ -157,7 +164,7 @@ export function MysteryBox() {
                 className="rounded-3xl bg-chip p-3 disabled:opacity-70"
               >
                 <GiftBox color={colorForIndex(index)} open={isOpen} ajar={lid === index} label={isOpen ? options[assignment[index] ?? index] : undefined} />
-                <span className="mt-2 block text-center font-ui text-sm">Box {index + 1}</span>
+                <span className="mt-3 block text-center font-ui text-base sm:text-lg">Box {index + 1}</span>
               </motion.button>
             );
           })}
@@ -172,12 +179,12 @@ export function MysteryBox() {
         </div>
         <PlayNote
           message={problem}
-          onTrim={options.length > 8 ? () => setOptions(options.slice(0, 8)) : undefined}
-          trimLabel="Keep the first 8"
+          onTrim={options.length > 35 ? () => setOptions(options.slice(0, 35)) : undefined}
+          trimLabel="Keep the first 35"
         />
       </section>
       <fieldset disabled={busy} className={busy ? 'opacity-70' : undefined}>
-        <OptionEditor options={options} onChange={setOptions} secretIndex={secret} onSecretIndex={setSecret} max={8} />
+        <OptionEditor options={options} onChange={setOptions} secretIndex={secret} onSecretIndex={setSecret} max={35} />
       </fieldset>
       <ResultModal
         open={show}
