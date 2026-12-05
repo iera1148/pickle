@@ -56,7 +56,7 @@ export function ResultModal({
               <Mascot className="h-20 w-20" />
             </div>
             <p className="mt-2 font-ui text-sm uppercase tracking-wide text-ink-soft">{kicker}</p>
-            <h2 id="result-title" data-testid="result-winner" className="mt-2 font-display text-4xl leading-tight text-ink">
+            <h2 id="result-title" data-testid="result-winner" className="mt-2 font-display text-4xl leading-tight text-ink" style={winner.length > 90 ? { fontSize: '1.35rem' } : winner.length > 45 ? { fontSize: '1.9rem' } : undefined}>
               {winner}
             </h2>
             {question ? <p className="mt-2 font-body text-ink-soft">{question}</p> : null}

@@ -10,7 +10,7 @@ export const GAMES: GameMeta[] = [
     color: '#FF6B9D',
     ink: '#ffffff',
     min: 2,
-    max: 24,
+    max: 35,
   },
   {
     id: 'flip',
@@ -87,7 +87,7 @@ export const GAMES: GameMeta[] = [
     color: '#FCA5A5',
     ink: '#4A2040',
     min: 2,
-    max: 24,
+    max: 35,
   },
 ];
 

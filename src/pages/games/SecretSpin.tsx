@@ -7,7 +7,7 @@ import { Wheel } from '../../components/Wheel';
 import { useApp } from '../../context/AppContext';
 import { useLaunch } from '../../hooks/useLaunch';
 import { useMounted, useSecret } from '../../hooks/useSecret';
-import { animateNumber, easeSpinShow, wait } from '../../lib/cx';
+import { animateNumber, easeSpinDrama, wait } from '../../lib/cx';
 import { SPIN_PRESETS, optionProblem } from '../../lib/games';
 import { alignColors } from '../../lib/options';
 import { resolveIndex } from '../../lib/random';
@@ -31,7 +31,7 @@ export function SecretSpin() {
   const [rest, setRest] = useState(rotationRef.current);
   const cancelRef = useRef<(() => void) | null>(null);
   const alive = useMounted();
-  const problem = optionProblem(options, 2, 24);
+  const problem = optionProblem(options, 2, 35);
 
   function paint(deg: number) {
     rotationRef.current = deg;
@@ -86,8 +86,7 @@ export function SecretSpin() {
     const index = resolveIndex(used.length, pullSecret(setSecret, used.length));
     const turns = reduceMotion ? 1 : 8 + Math.floor(Math.random() * 2);
     const target = rotationForSegment(index, used.length, turns, rotationRef.current);
-    const slice = 360 / used.length;
-    const settle = Math.min(6, slice * 0.22);
+    const gap = 360 / used.length / 4;
     setShow(false);
     setBeat('');
     setBusy(true);
@@ -97,8 +96,8 @@ export function SecretSpin() {
     cancelRef.current = animateNumber({
       from: rotationRef.current,
       to: target,
-      duration: reduceMotion ? 520 : 12800,
-      ease: easeSpinShow,
+      duration: reduceMotion ? 520 : 25000,
+      ease: easeSpinDrama,
       onUpdate: (value) => {
         paint(value);
         const seg = segmentIndexAtRotation(value, used.length);
@@ -114,7 +113,7 @@ export function SecretSpin() {
         void (async () => {
           paint(target);
           if (!reduceMotion) {
-            const wobble = [settle, -settle * 0.65, 0];
+            const wobble = [gap, -gap * 0.55, gap * 0.18, 0];
             let from = target;
             for (const amp of wobble) {
               const next = target + amp;
@@ -123,7 +122,7 @@ export function SecretSpin() {
                 cancelRef.current = animateNumber({
                   from,
                   to: next,
-                  duration: 280,
+                  duration: 620,
                   onUpdate: paint,
                   onDone: () => resolve(),
                 });
@@ -170,8 +169,8 @@ export function SecretSpin() {
         ) : null}
         <PlayNote
           message={problem}
-          onTrim={options.length > 24 ? () => setOptions(options.slice(0, 24)) : undefined}
-          trimLabel="Keep the first 24"
+          onTrim={options.length > 35 ? () => setOptions(options.slice(0, 35)) : undefined}
+          trimLabel="Keep the first 35"
         />
       </section>
       <fieldset disabled={busy} className={busy ? 'opacity-70' : undefined}>
@@ -183,7 +182,7 @@ export function SecretSpin() {
           secretIndex={secret}
           onSecretIndex={setSecret}
           presets={SPIN_PRESETS}
-          max={24}
+          max={35}
         />
       </fieldset>
       <ResultModal

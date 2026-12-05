@@ -50,6 +50,35 @@ export function easeSpinShow(t: number): number {
   return 0.8 + (1 - (1 - u) ** 4) * 0.2;
 }
 
+/**
+ * Secret Spin's 25-second show. Phase boundaries in time: 12% (3s) wind-up,
+ * 48% (12s) full speed, 24% (6s) slowdown, 16% (4s) final crawl.
+ * Speed is continuous at every boundary, ends in a near-stop micro-creep, and
+ * always 0 at the start and exactly 1 at the end.
+ */
+export function easeSpinDrama(t: number): number {
+  if (t <= 0) return 0;
+  if (t >= 1) return 1;
+  if (t < 0.12) {
+    // Phase 1 — anticipation: slow build that smoothly accelerates.
+    const u = t / 0.12;
+    return 0.075 * u * u;
+  }
+  if (t < 0.6) {
+    // Phase 2 — high-speed spinning at a steady pace.
+    return 0.075 + (t - 0.12) * 1.219;
+  }
+  if (t < 0.84) {
+    // Phase 3 — suspenseful slowdown, losing speed steadily.
+    const u = (t - 0.6) / 0.24;
+    return 0.66 + 0.24 * (1.219 * u + ((1.114 - 1.219) * u * u) / 2);
+  }
+  // Phase 4 — final suspense: eases almost to a stop, then micro-creeps in.
+  const u = (t - 0.84) / 0.16;
+  if (u < 0.6) return 0.94 + 0.16 * 1.114 * (u - (u * u) / 1.2);
+  return 0.9935 + 0.1016 * 0.16 * (u - 0.6);
+}
+
 export function animateNumber(options: {
   from: number;
   to: number;

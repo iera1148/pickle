@@ -27,7 +27,7 @@ export function ChallengeRoulette() {
   const offsetRef = useRef(0);
   const cancelRef = useRef<(() => void) | null>(null);
   const alive = useMounted();
-  const problem = optionProblem(options, 2, 24);
+  const problem = optionProblem(options, 2, 35);
   const copies = Array.from({ length: 28 }, () => options).flat();
 
   useEffect(() => () => cancelRef.current?.(), []);
@@ -97,7 +97,11 @@ export function ChallengeRoulette() {
           <div className="pointer-events-none absolute inset-x-3 top-[112px] z-10 h-[112px] rounded-2xl border-4 border-accent bg-white/20" />
           <div ref={stripRef}>
             {copies.map((challenge, index) => (
-              <div key={`${challenge}-${index}`} className="grid h-[112px] place-items-center px-6 text-center font-display text-2xl sm:text-3xl">
+              <div
+                key={`${challenge}-${index}`}
+                className="grid h-[112px] place-items-center px-6 text-center font-display text-2xl sm:text-3xl"
+                style={challenge.length > 60 ? { fontSize: '1.15rem' } : challenge.length > 30 ? { fontSize: '1.45rem' } : undefined}
+              >
                 {challenge}
               </div>
             ))}
@@ -127,8 +131,8 @@ export function ChallengeRoulette() {
         </div>
         <PlayNote
           message={problem}
-          onTrim={options.length > 24 ? () => setOptions(options.slice(0, 24)) : undefined}
-          trimLabel="Keep the first 24"
+          onTrim={options.length > 35 ? () => setOptions(options.slice(0, 35)) : undefined}
+          trimLabel="Keep the first 35"
         />
       </section>
       <fieldset disabled={busy} className={busy ? 'opacity-70' : undefined}>
@@ -137,7 +141,7 @@ export function ChallengeRoulette() {
           onChange={setOptions}
           secretIndex={secret}
           onSecretIndex={setSecret}
-          max={24}
+          max={35}
           presets={[{ name: 'Classic challenges', items: DEFAULT_CHALLENGES }]}
         />
       </fieldset>

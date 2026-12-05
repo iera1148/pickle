@@ -144,7 +144,12 @@ export function DoodleDarts() {
                         fill="#3d2c4a"
                         transform={`rotate(${mid} ${labelAt.x} ${labelAt.y})`}
                       >
-                        {option}
+                        {option.length > 18 ? (
+                          <>
+                            {option.slice(0, Math.ceil(option.length / 2))}
+                            <tspan x={labelAt.x} dy="11">{option.slice(Math.ceil(option.length / 2))}</tspan>
+                          </>
+                        ) : option}
                       </text>
                     </g>
                   );
